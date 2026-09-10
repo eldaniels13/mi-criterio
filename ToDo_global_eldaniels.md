@@ -340,6 +340,25 @@ DOCUMENTACIÓN PENDIENTE
        antes de tratar el sistema como "sin sesgo" — deuda P5 identificada
 
 
+  OPENCODE — PERSONALIZACIÓN Y CONSOLIDACIÓN (10-09-26)
+  ─────────────────────────────────────────────────────────────────
+  [x]  Keybinds personalizados (`tui.json`): `ctrl+x s/m/v/a/p`, `ctrl+t`
+       cicla variante, `status_view` off. Doc versionada:
+       recursos/opencode_setup_reference.md
+  [x]  Colores + descripciones de agentes en `opencode.jsonc`
+  [x]  Consolidar data/config de OpenCode dentro del repo
+       (~/Codes/mi-criterio/.agents/opencode/{data,config}) con symlinks
+       desde ~/.local/share/opencode y ~/.config/opencode
+  [x]  Re-anclar 3 sesiones sueltas al proyecto mi-criterio
+       (project_id bc06ae38332b652c49fe8e434703020fea16c380)
+  [ ]  INVESTIGAR/CREAR agentes (subagentes) propios alineados a P1–P8
+       · Prompt de búsqueda GitHub (seguros/estables/opensource) en
+         inbox/10-09-26_handoff_opencode-keybinds.md §8
+       · Evaluar built-ins (build/plan/general/explore/scout) y crear
+         subagentes para las lentes del repo
+  [ ]  Verificar que `cosmic-term` no intercepte `ctrl+x` ni `ctrl+t`
+
+
   DECISIONES TOMADAS — NO REABRIR
   ─────────────────────────────────────────────────────────────────
   [x]  DE para hardware real: COSMIC (Wayland, tiling nativo, out-of-box)

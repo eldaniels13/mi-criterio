@@ -31,6 +31,7 @@ Procesamiento: semanal o con `/process-inbox`.
 | `conversacion_caveman.pdf` | PDF local | pendiente (sesión P5 asignada · local-only, gitignored) |
 | `conversacion_mexico_economia_caveman.pdf` | PDF local | pendiente (sesión P5 asignada · local-only, gitignored) |
 | `08-09-26_handoff_respaldo-gaby-runbook.md` | handoff | pendiente (sesión P8×P2: rescate Carta Blanca ✅ + runbook backup + limpieza Gaby; sustituto FreeCell → Aisleriot ✅, stats a validar en dispositivo) |
+| `10-09-26_handoff_opencode-keybinds.md` | handoff | pendiente (sesión P2×P8: keybinds OpenCode ✅ + consolidación data/config en repo ✅; agentes propios pendientes) |
 
 ---
 
@@ -125,6 +126,7 @@ Solo se actualiza cuando cambia identidad, criterio, o stack técnico.
 |---|---|
 | `recursos/` | guías de referencia guardadas (Git, SSH, licencias, Claude Code) |
 | `recursos/MEMORIA_SISTEMA_CLAUDE.md` | migración completa de toda la memoria de Claude Code (feedback, proyectos, 50 obs claude-mem, jun 2026) |
+| `recursos/opencode_setup_reference.md` | setup OpenCode: keybinds, agentes (color/descripción), variantes, auto-compactación, consolidación data/config en el repo |
 | `recursos/GUIA_INBOX_CROSS_AI.md` | formato canónico de captura inbox, vendor-neutral |
 | `recursos/AUR_Atomic_Arch_2026_Informe.md` | informe forense: supply-chain attack AUR jun 2026 (1.937 paquetes) |
 | `recursos/Herramientas_IA_Evaluadas.md` | resúmenes críticos: open-notebook, OmniRoute, diagram-design, project-nomad |
