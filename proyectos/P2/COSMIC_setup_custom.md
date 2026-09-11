@@ -1,7 +1,10 @@
 # COSMIC Custom Setup — compacto
 
 > **Sistema:** Arch Linux · COSMIC DE (Wayland) · máquina `fibonacci`
-> **Última actualización:** 2026-08-29 — actualizar siempre que haya hallazgo nuevo
+> **Última actualización:** 2026-09-10 — actualizar siempre que haya hallazgo nuevo
+>
+> **Catálogo de comandos custom (shell + `~/.local/bin`) → §13.** Es el índice canónico:
+> todo comando nuevo de fibonacci se registra ahí.
 
 ---
 
@@ -32,6 +35,8 @@ indentación 4-espacios y coma final en cada entrada.
 ---
 
 ## 2. Scripts custom (`~/.local/bin/`)
+
+> Índice completo de comandos (shell + scripts + herramientas): **§13**.
 
 | Script | Qué hace |
 |---|---|
@@ -306,6 +311,7 @@ Verificar `ls -l` → `root root -rwxr-xr-x` tras cada reinstalación.
 | Cachés `~/.cache` (thumbnails, mesa_shader, fontconfig, pip, go-build, node-gyp) + `fc-cache` | ✅ | ✅ |
 | `systemctl --user daemon-reload` | ✅ | ✅ |
 | `source ~/.zshrc` | ✅ | ✅ |
+| Reloj: `systemctl restart systemd-timesyncd` → resync NTP inmediato (2026-09-10) | ✅ | ✅ |
 | `systemctl daemon-reexec` — re-ejecuta PID 1 sin matar nada | — | ✅ |
 | Unidades en `failed` → leer lista, `reset-failed`, restart | — | ✅ |
 | `udevadm control --reload` + trigger todos los subsistemas | — | ✅ |
@@ -332,6 +338,7 @@ en el header de cada archivo. Si nada cambió: `Nada que reparar — sistema ya 
 | `312MB journal` | `du -sk /var/log/journal` antes vs después del vacuum |
 | `143MB trim` | suma de bytes de `fstrim -av`. **No es espacio liberado** — es el rango de extents libres descartados, sale igual en cada corrida |
 | `3 unidad(es) recuperada(s)` | `--hard`: unidades `failed` reiniciadas con éxito |
+| `hora sincronizada (desfase -22.193ms)` | Helper root: `time_offset` = `Offset` que timesyncd midió en su último sondeo (capturado **antes** del restart); `time_synced` = resync aplicado. Ver §13.3 |
 
 Log completo: `~/.local/state/refresh-system.log`.
 
@@ -784,6 +791,119 @@ cat error.log | deepcode -x -p "Explain this error"   # stdin como contexto
 
 Dentro del TUI: `/model` (modelo, thinking, effort), `/plan`, `/resume`, `/fork`, `/mcp`, `/raw`,
 `/init` (AGENTS.md), `ctrl+v` pega imagen del portapapeles, `esc` interrumpe el turno.
+
+---
+
+## 13. Catálogo de comandos custom de fibonacci
+
+> **Índice canónico.** Todo comando custom de esta máquina vive aquí: funciones y alias de
+> `~/.zshrc`, scripts de `~/.local/bin/`, y cómo se invocan. `~/.local/bin` está en `$PATH`
+> (`~/.zshrc:147`). El detalle de implementación vive en el apartado del hallazgo; aquí, el
+> inventario. Comando nuevo ⇒ fila nueva aquí.
+
+### 13.1 Funciones y alias de shell (`~/.zshrc`)
+
+| Comando | Tipo | Qué hace | Detalle |
+|---|---|---|---|
+| `refresh [--hard]` | función | Mantenimiento no destructivo + recarga de shell | §9.4 |
+| `update` | alias | `sudo pacman -Syu && yay -Syu` | — |
+| `cleanup` | función | Borra huérfanos + caché de pacman (pide confirmación) | — |
+| `secaudit` | alias | Errores journal + puertos + logins fallidos + archivos faltantes de paquetes | — |
+| `mount-backup` | alias | Monta `backup_critico.vc` (VeraCrypt) en `/mnt/backup` | — |
+| `firefox-compat` | alias | Firefox perfil `compatibility` (sin resistFingerprinting) | §11.2 |
+| `firefox-private` | alias | Firefox perfil `default` (privacidad máxima) | §11.2 |
+| `claude-mem` | alias | Worker de claude-mem (bun) | — |
+| `_ollama_switch_model` | widget ZLE (Alt+P) | Cambia `OLLAMA_MODEL` de la sesión (fzf) | — |
+| `chpwd` | hook | Precarga `id_github_fibonacci` al entrar a `~/Codes/` | — |
+
+### 13.2 Scripts en `~/.local/bin/`
+
+| Comando | Qué hace | Detalle |
+|---|---|---|
+| `refresh-system` | Refresh usuario (invocado por `refresh`) | §9.4 |
+| `refresh-system-key` | Lanzador de `refresh-system` en cosmic-term visible | §9.4 |
+| `respaldar-fibonacci` | Respaldo cifrado + verificación de hashes (`--ejecutar`, `--verificar`) | — |
+| `safe-eject` | Desmonta USB / VeraCrypt antes de power-off (picker fuzzel) | §2 |
+| `screenshot-clip` | Captura región → portapapeles | §9.5 |
+| `portal-save-file` | Diálogo `SaveFile` vía D-Bus (usado por `screenshot-clip`) | §9.5 |
+| `clip-history` / `clip-history-del` | Historial de portapapeles (fuzzel sobre `cliphist`) | §6 |
+| `theme-toggle` | Dark/light COSMIC + propagación a apps | §8.1 |
+| `blue-light-toggle` | Toggle gammastep ⚠️ **roto** (notifica, no cambia pantalla) | §8.3 |
+| `battery-warn` | Aviso crítico batería ≤5 % (autostart) | §2 |
+| `micled-invert` | Invierte LED `micmute` según mute real | §2 |
+| `hwinfo` | Snapshot hardware: RAM/disco/térmico, sin root | §2 |
+| `open-finanzas` | Abre la plantilla de finanzas P4 (detecta lock) | §2 |
+| `claude-desktop` | Lanza Claude Desktop | — |
+| `hermes` / `hermes-agent` / `hermes-acp` | Wrappers de Hermes (venv) | — |
+
+`~/.config/battery-alert.sh` — servicio de usuario `battery-alert.service` (§4), umbrales
+20 %/10 % con sonido. Distinto de `battery-warn` (autostart, solo ≤5 %).
+
+### 13.3 Reloj / NTP — resync dentro de `refresh` (2026-09-10)
+
+**Servidor elegido: NTP Pool Project (`pool.ntp.org`)**, con fallback a la zona Arch del mismo
+pool. Config en drop-in `/etc/systemd/timesyncd.conf.d/10-fibonacci.conf`:
+
+```
+[Time]
+NTP=pool.ntp.org
+FallbackNTP=0.arch.pool.ntp.org 1.arch.pool.ntp.org 2.arch.pool.ntp.org 3.arch.pool.ntp.org
+```
+
+**Por qué (los cuatro principios):**
+
+| Principio | Cómo lo cumple | Descartados |
+|---|---|---|
+| Privacidad | Sin cuentas ni tracking; tu IP solo la ve el servidor NTP (inherente al protocolo) | Cloudflare/Google: centralizan todas las consultas |
+| Soberanía / descentralización | Pool comunitario, sin ánimo de lucro, operadores independientes | `time.cloudflare.com`, `time.google.com`: proveedor único |
+| Estabilidad | Servidores geocercanos (MX) y stratum bajo; ya era el default compilado de Arch | Servidor de un solo operador |
+| Minimalismo | Cero software extra: `systemd-timesyncd` ya viene en Arch | chrony/openntpd: daemon y paquete adicionales |
+
+⚠️ **Caveat de seguridad:** `systemd-timesyncd` **no implementa NTS** (RFC 8915), así que la
+hora no va autenticada criptográficamente (posible MITM que desplace el reloj). Impacto real en
+una laptop personal: bajo (peor caso, certificados TLS fallan → DoS, no compromiso). Si algún
+día prima la seguridad sobre el minimalismo, la ruta es **chrony + NTS** (`nts.netnod.se`,
+`ptbtime*.ptb.de`); chrony **reemplaza** a timesyncd, no convive con él.
+
+**Cómo funciona el resync.** `systemd-timesyncd` no tiene verbo "sincronizar ahora"; el
+disparador es reiniciar la unidad. Lo hace el helper root
+`/usr/local/bin/refresh-system-privileged` (tier normal, §9.4). Antes de reiniciar, el helper
+captura el `Offset` que timesyncd midió en su último sondeo (`timedatectl timesync-status`) y lo
+emite como `##DELTA time_offset=...` (ej. `-22.193ms`); después emite `##DELTA time_synced=1`.
+`refresh-system` cosecha ambos y la notificación muestra
+`hora sincronizada (desfase -22.193ms)`. Solo corre si la unidad está habilitada: una máquina
+que optó por no usar NTP no se re-activa sola. Snippet añadido como sección 4 del helper, tras
+el `fstrim`:
+
+```bash
+if systemctl is-enabled --quiet systemd-timesyncd 2>/dev/null; then
+    time_offset=$(timedatectl timesync-status 2>/dev/null \
+        | awk -F': ' '/^[[:space:]]*Offset:/ {print $2}')
+    [ -n "$time_offset" ] && delta time_offset "$time_offset"
+    if systemctl restart systemd-timesyncd 2>/dev/null; then
+        delta time_synced 1
+        log "time: systemd-timesyncd restarted (NTP resync, offset ${time_offset:-?})"
+    fi
+fi
+```
+
+> **Alcance del `desfase`:** es el *residual* que timesyncd ya había medido en su último sondeo
+> (hace ≤2 min), no una medición nueva en el instante del `refresh`. Si acaba de sincronizar,
+> sale ~0. systemd no documenta la dirección del signo, así que se muestra tal cual lo reporta.
+
+Habilitación persistente (una sola vez):
+```bash
+sudo systemctl enable --now systemd-timesyncd
+timedatectl set-ntp true
+timedatectl set-timezone America/Mexico_City   # Guadalajara = America/Mexico_City (no hay zona propia)
+```
+
+Verificación:
+```bash
+timedatectl                                     # synchronized: yes · NTP service: active
+timedatectl show-timesync --property=ServerName --property=ServerAddress
+sudo /usr/local/bin/refresh-system-privileged   # debe emitir ##DELTA time_offset=... y time_synced=1
+```
 
 ---
 
