@@ -278,6 +278,41 @@ documentaría una mentira):
 > "Un respaldo sin restaurar es una hipótesis." La verificación real final es restaurar a otro
 > medio y abrir.
 
+### 3.1 · Gate de borrado: ¿es seguro eliminar el ORIGEN?
+
+Antes de formatear/borrar la fuente hay que probar **origen ⊆ backup**. Un `rsync` normal NO
+sirve si el backup fue **reorganizado** (carpetas temáticas + cuarentena de dedup): los
+duplicados movidos a `00_METADATA/duplicados/` darían falsos "faltantes". Herramienta canónica
+(autocontenida, stdlib, transferible):
+
+**`proyectos/P2/verificar_backup_completo.py`**
+
+Compara por **ruta + tamaño** (rápido) y trata la **cuarentena como presente**. Acepta
+manifiestos hechos en Windows (tolera **BOM**, **CRLF** y separador `\`). Opciones:
+- `--hash` — detecta contenido idéntico en otra ruta (perezoso: sólo hashea anomalías).
+- `--nombre` — acepta como *reubicado* un archivo con **mismo nombre + tamaño** en otra ruta
+  (reorganizaciones documentadas). Se reporta aparte: **no es prueba de contenido**.
+
+```bash
+# todo local (origen y backup en la misma máquina)
+python3 verificar_backup_completo.py todo  FUENTE  RAIZ_BACKUP
+
+# origen remoto (p. ej. live en la Acer) → backup en otra máquina
+#   [origen]  inventario y envío por red:
+python3 verificar_backup_completo.py inventario FUENTE | ssh HOST 'cat > /tmp/inv.tsv'
+#   [backup]  verificación:
+python3 verificar_backup_completo.py verificar RAIZ_BACKUP /tmp/inv.tsv
+```
+Salida: **0 = seguro borrar el origen** · 1 = hay faltantes/distintos · 2 = error de uso.
+`RAIZ_BACKUP` debe contener `RESPALDO-MGCS/` y, si existe, `00_METADATA/duplicados/RESPALDO-MGCS/`.
+La basura de sistema (`exclusiones_poda.txt`) se ignora por diseño.
+
+> **Caso real validado 2026-09-11 (gate que autorizó formatear la Acer "rojita"):** manifiesto
+> generado en el Windows de la Acer (PowerShell 2.0, `Get-ChildItem`) → `verificar --nombre` contra
+> `backupGABY`: **21,731 archivos · 0 faltantes · 0 distintos · 155 basura ignorada · 18 reubicados**
+> (los 18 archivos sueltos de la raíz que la reorganización del 2026-09-08 movió a `Reciente/`,
+> mismo nombre+tamaño) → **exit 0 = seguro borrar el origen**.
+
 ---
 
 ## 4 · Checklist repetible (cualquier dispositivo)
