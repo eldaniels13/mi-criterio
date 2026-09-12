@@ -58,6 +58,7 @@ Criterio consolidado por lente. Solo llega aquí lo que ya fue revisado.
 | `deployment_landing_pages.md` | guía canónica: despliegue landing pages estáticas (Cloudflare Pages + CI/CD + cotización) |
 | `browser_use_firefox_findings.md` | hallazgos: browser-use = CDP-only, incompatible con Firefox; alternativas mapeadas |
 | `backup_cualquier_dispositivo_runbook.md` | runbook canónico: backup+auditoría de cualquier dispositivo (Windows .bat/.ps1 + Linux), destilado de P8_Backup_Wiki |
+| `verificar_backup_completo.py` | gate de borrado: prueba origen ⊆ backup (ruta+tamaño, cuarentena-aware, tolera manifiestos Windows BOM/CRLF/`\`, `--hash` y `--nombre`); ref. runbook §3.1 |
 
 ### P3 — Energía y Sostenibilidad `[activo]`
 | Archivo | Propósito |
