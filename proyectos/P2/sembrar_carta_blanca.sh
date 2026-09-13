@@ -36,9 +36,16 @@ if ! command -v gconftool-2 >/dev/null 2>&1; then
     sudo apt install -y gconf2 || echo "   AVISO: no se pudo instalar gconf2."
 fi
 
+# El binario de Aisleriot se llama 'sol' (Debian: /usr/games/sol), no 'aisleriot'.
+AISLERIOT_BIN=""
+for c in sol aisleriot /usr/games/sol; do
+    if command -v "$c" >/dev/null 2>&1; then AISLERIOT_BIN="$c"; break; fi
+done
+
 STATUS=""
-if ! command -v aisleriot >/dev/null 2>&1; then
-    echo ">> Aisleriot no instalado. Instálalo y ábrelo una vez: sudo apt install aisleriot"
+if [ -z "$AISLERIOT_BIN" ]; then
+    echo ">> Aisleriot no instalado (no encuentro 'sol' ni 'aisleriot')."
+    echo "   Instálalo y ábrelo una vez: sudo apt install aisleriot"
     STATUS="Aisleriot no instalado."
 elif ! command -v gconftool-2 >/dev/null 2>&1; then
     echo ">> gconftool-2 no disponible; no puedo leer/escribir GConf."
