@@ -124,6 +124,12 @@ skills-lock.json
 .agents/
 .claude/skills/
 
+# Skills cross-AI locales (npx skills) — misma política que .agents/ y .claude/skills/.
+# .agents/skills/ es la fuente canónica; .hermes/ y skills/ son symlinks por-agente.
+# No versionar. Ver recursos/skills_setup_reference.md
+.hermes/
+skills/
+
 # graphify: knowledge-graph output mirrors ALL repo content (incl. full legal name,
 # schools, employers) — derived artifact, never publish. Regenerate locally with /graphify.
 graphify-out/

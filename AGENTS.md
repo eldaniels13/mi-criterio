@@ -67,8 +67,9 @@ guide: `proyectos/P2/deployment_landing_pages.md`).
   `*_privado.txt`, `*_sensible.*`, `*.key`, `.webui_secret_key`, CV drafts. Anonymize as
   `[redactado]` / `Cuenta-1..N` / `~`.
 - Do not push these gitignored local dirs either: `graphify-out/` (mirrors all repo content
-  incl. personal data), `.agents/`, `.claude/skills/`, `skills-lock.json`,
-  `.claude/settings.local.json`.
+  incl. personal data), `.agents/`, `.claude/skills/`, `.hermes/`, `skills/` (raíz),
+  `skills-lock.json`, `.claude/settings.local.json`. Skills cross-AI: ver
+  `recursos/skills_setup_reference.md`.
 
 ## Graphify subproject (knowledge graph)
 

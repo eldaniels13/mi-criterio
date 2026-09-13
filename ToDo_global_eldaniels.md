@@ -359,6 +359,39 @@ DOCUMENTACIÓN PENDIENTE
   [ ]  Verificar que `cosmic-term` no intercepte `ctrl+x` ni `ctrl+t`
 
 
+  SKILLS CROSS-AI (13-09-26)
+  ─────────────────────────────────────────────────────────────────
+  [x]  Instalar 37 skills de mattpocock/skills vía `npx skills add`
+       (scope proyecto, symlink) + .gitignore `.hermes/` y `skills/`.
+       Doc versionada: recursos/skills_setup_reference.md
+  [ ]  Probar skills gradualmente y podar las que no aporten
+       (minimalismo funcional). Candidatas TS/dev: setup-ts-deep-modules,
+       migrate-to-shoehorn, scaffold-exercises, setup-pre-commit
+  [ ]  Revisar SKILL.md de skills marcadas High/Med-risk antes de usarlas:
+       code-review, writing-shape (Snyk High); claude-handoff (Gen Med);
+       resolving-merge-conflicts, setup-matt-pocock-skills, to-tickets,
+       triage, wayfinder (Snyk Med); implement-spec (Socket 1 alert)
+  [ ]  Definir estrategia de update (`npx skills update`) + re-sync lockfile
+
+
+  SECAUDIT — AUDITORÍA LOCAL SIN ROOT (13-09-26)
+  ─────────────────────────────────────────────────────────────────
+  [x]  Canonicalizar el alias `secaudit` → script `~/.local/bin/secaudit`
+       (dos tiers: rápido ~6s / `--full` ~26s; sin root, sin red, sin deps).
+       Doc: proyectos/P2/secaudit_auditoria_local.md · respaldo en
+       ~/arch-setup-backup/configs/usr-bin/secaudit
+  [x]  Eliminar el alias de ~/.zshrc (tapaba al binario) + resync del respaldo
+  [ ]  FASE 2: helper privilegiado `/usr/local/bin/secaudit-privileged`
+       (sin argumentos, root:root 0755, autocontenido, read-only) +
+       drop-in NOPASSWD vía `visudo` SOLO sobre esa ruta exacta.
+       Cubrir: `lastb`, journal del sistema (`-p 3`), `pacman -Qkk`,
+       mapas eBPF `/sys/fs/bpf/hidden_*`, listeners de todos los usuarios.
+       Regla de oro: NUNCA NOPASSWD sobre ~/.local/bin/secaudit ni `sudo secaudit`.
+  [ ]  FASE 3 (opcional): AIDE con baseline confiable, YARA+ClamAV en `--deep`,
+       revisar la lista de checks de `archcanary` (Bash, MIT)
+  [ ]  Limpieza inofensiva de /tmp: `/tmp/aur-malware-check` y `/tmp/opencode-backup/`
+
+
   DECISIONES TOMADAS — NO REABRIR
   ─────────────────────────────────────────────────────────────────
   [x]  DE para hardware real: COSMIC (Wayland, tiling nativo, out-of-box)

@@ -244,7 +244,7 @@ Prefieres gestión manual de ventanas según tu uso. **No sugerir ni implementar
 | `update` | `sudo pacman -Syu && yay -Syu` (oficial + AUR) |
 | `cleanup` | **función** (ver abajo) — antes era alias destructivo |
 | `refresh` | `source ~/.zshrc && echo "Shell recargado"` |
-| `secaudit` | auditoría 4-en-1: `journalctl -p 3` (errores), `ss -tlnp` (puertos), `lastb` (logins fallidos), `pacman -Qkk` (archivos faltantes) |
+| `secaudit` | auditoría 4-en-1: `journalctl -p 3` (errores), `ss -tlnp` (puertos), `lastb` (logins fallidos), `pacman -Qkk` (archivos faltantes) — **canonicalizado 2026-09-13**: dejó de ser alias y es script `~/.local/bin/secaudit` (dos tiers, sin root); ver `proyectos/P2/secaudit_auditoria_local.md` |
 | `claude-mem` | `bun ".../claude-mem/12.1.0/scripts/worker-service.cjs"` |
 | `run-help`→`man`, `which-command`→`whence` | compat zsh |
 

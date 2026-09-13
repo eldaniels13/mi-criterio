@@ -808,7 +808,6 @@ Dentro del TUI: `/model` (modelo, thinking, effort), `/plan`, `/resume`, `/fork`
 | `refresh [--hard]` | función | Mantenimiento no destructivo + recarga de shell | §9.4 |
 | `update` | alias | `sudo pacman -Syu && yay -Syu` | — |
 | `cleanup` | función | Borra huérfanos + caché de pacman (pide confirmación) | — |
-| `secaudit` | alias | Errores journal + puertos + logins fallidos + archivos faltantes de paquetes | — |
 | `mount-backup` | alias | Monta `backup_critico.vc` (VeraCrypt) en `/mnt/backup` | — |
 | `firefox-compat` | alias | Firefox perfil `compatibility` (sin resistFingerprinting) | §11.2 |
 | `firefox-private` | alias | Firefox perfil `default` (privacidad máxima) | §11.2 |
@@ -822,6 +821,7 @@ Dentro del TUI: `/model` (modelo, thinking, effort), `/plan`, `/resume`, `/fork`
 |---|---|---|
 | `refresh-system` | Refresh usuario (invocado por `refresh`) | §9.4 |
 | `refresh-system-key` | Lanzador de `refresh-system` en cosmic-term visible | §9.4 |
+| `secaudit` | Auditoría local de seguridad/integridad, sin root (`--full` añade los lentos) | §13.4 |
 | `respaldar-fibonacci` | Respaldo cifrado + verificación de hashes (`--ejecutar`, `--verificar`) | — |
 | `safe-eject` | Desmonta USB / VeraCrypt antes de power-off (picker fuzzel) | §2 |
 | `screenshot-clip` | Captura región → portapapeles | §9.5 |
@@ -904,6 +904,22 @@ timedatectl                                     # synchronized: yes · NTP servi
 timedatectl show-timesync --property=ServerName --property=ServerAddress
 sudo /usr/local/bin/refresh-system-privileged   # debe emitir ##DELTA time_offset=... y time_synced=1
 ```
+
+---
+
+### 13.4 `secaudit` — auditoría local sin root (2026-09-13)
+
+El alias 4-en-1 de `~/.zshrc` se convirtió en script canónico `~/.local/bin/secaudit` (0755).
+Sin dependencias, sin red, sin root; se niega a correr como root. Dos tiers: `secaudit` rápido
+(~6 s: AUR, IOCs Atomic Arch, payload por hash, persistencia, preload, listeners, procesos) y
+`secaudit --full` (~26 s: `pacman -Qk`, SUID/SGID, grep exhaustivo). Exit `0/1/2/3`, log en
+`~/.local/state/secaudit.log`, `notify-send` solo con hallazgos. Respaldo en
+`~/arch-setup-backup/configs/usr-bin/secaudit`.
+
+> El alias fue **eliminado** de `~/.zshrc` (un alias zsh tapa al binario del `PATH`).
+
+Diseño completo, chequeos, falsos positivos resueltos, síntesis de herramientas evaluadas y
+plan de Fase 2 (helper privilegiado + NOPASSWD): **`proyectos/P2/secaudit_auditoria_local.md`**.
 
 ---
 

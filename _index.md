@@ -59,6 +59,8 @@ Criterio consolidado por lente. Solo llega aquí lo que ya fue revisado.
 | `browser_use_firefox_findings.md` | hallazgos: browser-use = CDP-only, incompatible con Firefox; alternativas mapeadas |
 | `backup_cualquier_dispositivo_runbook.md` | runbook canónico: backup+auditoría de cualquier dispositivo (Windows .bat/.ps1 + Linux), destilado de P8_Backup_Wiki |
 | `verificar_backup_completo.py` | gate de borrado: prueba origen ⊆ backup (ruta+tamaño, cuarentena-aware, tolera manifiestos Windows BOM/CRLF/`\`, `--hash` y `--nombre`); ref. runbook §3.1 |
+| `secaudit_auditoria_local.md` | `secaudit`: auditoría local sin root (dos tiers, IOCs Atomic Arch, Fase 2 privilegiada) — comando canónico |
+| `arch_linux_security_audit_2026-05-23.md` | auditoría de seguridad de fibonacci (may-2026): nftables, DNS Quad9+DoT, rkhunter, ClamAV, sysctl, LUKS2, Firejail, hblock |
 
 ### P3 — Energía y Sostenibilidad `[activo]`
 | Archivo | Propósito |
@@ -128,6 +130,7 @@ Solo se actualiza cuando cambia identidad, criterio, o stack técnico.
 | `recursos/` | guías de referencia guardadas (Git, SSH, licencias, Claude Code) |
 | `recursos/MEMORIA_SISTEMA_CLAUDE.md` | migración completa de toda la memoria de Claude Code (feedback, proyectos, 50 obs claude-mem, jun 2026) |
 | `recursos/opencode_setup_reference.md` | setup OpenCode: keybinds, agentes (color/descripción), variantes, auto-compactación, consolidación data/config en el repo |
+| `recursos/skills_setup_reference.md` | skills cross-AI vía `npx skills`: layout canónico + symlinks por agente, fuentes, privacidad, caveat de seguridad |
 | `recursos/GUIA_INBOX_CROSS_AI.md` | formato canónico de captura inbox, vendor-neutral |
 | `recursos/AUR_Atomic_Arch_2026_Informe.md` | informe forense: supply-chain attack AUR jun 2026 (1.937 paquetes) |
 | `recursos/Herramientas_IA_Evaluadas.md` | resúmenes críticos: open-notebook, OmniRoute, diagram-design, project-nomad |
