@@ -1,7 +1,7 @@
 # COSMIC Custom Setup — compacto
 
 > **Sistema:** Arch Linux · COSMIC DE (Wayland) · máquina `fibonacci`
-> **Última actualización:** 2026-09-10 — actualizar siempre que haya hallazgo nuevo
+> **Última actualización:** 2026-09-16 — actualizar siempre que haya hallazgo nuevo
 >
 > **Catálogo de comandos custom (shell + `~/.local/bin`) → §13.** Es el índice canónico:
 > todo comando nuevo de fibonacci se registra ahí.
@@ -503,6 +503,9 @@ usuario el riesgo es bajo, pero es una divergencia real respecto al paquete — 
 **Verificación:** doble cierre (BMS celda + EC Dell) antes de cualquier sobretensión. Explosión requiere:
 perforación + sobrecarga >4.4 V + corto interno. Ninguna presente.
 
+> **Actualizado 2026-09-16 (§10.7):** el corte a 80 % ya no está activo — tras el reset CMOS la
+> batería quedó en modo **Adaptive** (ignora el umbral) y carga al tope. Ver §10.7(d).
+
 ### 10.2 Térmico — el problema real
 
 | Zona | Temp | Límite | Margen | Estado |
@@ -512,9 +515,11 @@ perforación + sobrecarga >4.4 V + corto interno. Ninguna presente.
 | NVMe | 46.9 °C | 79.8 °C crit | bien | estable |
 | Ventilador | 5985 RPM | 5300 RPM nom | **+13% sobrerrevolucionado** | manual |
 
-**Causa:** `pwm1_enable=1` (control **manual**, no automático). En `pwm1=255` (máximo) el ventilador
-enfría hoy. Pero si algo escribe un valor menor, **el ventilador no responde a temperatura** — el
-BIOS apaga a 100 °C, así que lo peor es shutdown, no daño. Igual: hay que devolverlo a automático.
+**⚠️ Causa REFUTADA (2026-09-16, ver §10.7):** `pwm1_enable=1` parecía control manual, pero es un
+espejo que no refleja el control real. Prueba conductual: `pwm1=255` constante y el **RPM sí subió con
+la temperatura** (4686→5569 RPM al pasar 80→98 °C), con **cero writers de `pwm`** en systemd/udev/
+scripts. El EC controla el ventilador de facto. **No escribir `2`** (llamada SMM al BIOS: beneficio
+cero, riesgo > 0). La lectura de un atributo no significa nada — la conclusión sale del comportamiento.
 
 Agravante: perfil en `performance` (i7-8665U es chip de 15 W). Con dock + 2 monitores + 3 almacenamientos
 ese es el 92 °C.
@@ -522,11 +527,12 @@ ese es el 92 °C.
 **Throttle histórico:** package 29,135 eventos / 282 s (12h44m uptime). Normal en Cannonlake bajo
 carga sostenida, no es degradación.
 
-**Fix inmediato:**
+**Fix inmediato — NO APLICAR (refutado en §10.7):**
 
 ```bash
-echo 2 | sudo tee /sys/devices/platform/dell_smm_hwmon/hwmon/hwmon5/pwm1_enable
-# (2 = automático; persiste solo en sesión; kernel lo resetea en boot)
+# echo 2 | sudo tee /sys/devices/platform/dell_smm_hwmon/hwmon/hwmon5/pwm1_enable
+# Descartado: el EC ya regula por temperatura. Escribir 2 es una llamada SMM al BIOS,
+# sin beneficio y con riesgo (el driver trae whitelist de modelos que se colgaban).
 ```
 
 **Bajo a mediano plazo:** cambiar perfil a `balanced`:
@@ -557,9 +563,14 @@ es exactamente el escenario. El overload protector cortó el riel repetidamente 
 | Servicio | Estado | Rol |
 |---|---|---|
 | `power-profiles-daemon` | **active** | autoridad principal (COSMIC usa) |
-| `tlp` | enabled **pero inactivo** | bloqueado por ppd |
+| `tlp` | enabled, servicio **inactivo** — pero hooks activos | conflicto |
 
 TLP avisa: "Warning: CPU_ENERGY_PERF_POLICY_ON_AC/BAT is not set because power-profiles-daemon is running."
+
+**⚠️ Corrección (2026-09-16, §10.7):** "enabled pero inactivo" es una ilusión. La regla udev
+`85-tlp.rules` y el hook `system-sleep/tlp` se cargan igual y aplican runtime PM (autosuspend USB,
+ahorro de wifi, PCI) al margen de ppd. Decisión: **remover** (`pacman -Rns tlp tlp-rdw`), no solo
+deshabilitar — cruft con efectos reales.
 
 **Resolución:** elegir uno. `power-profiles-daemon` integra mejor con COSMIC:
 
@@ -569,7 +580,10 @@ sudo systemctl disable tlp
 
 ---
 
-### 10.5 Acciones en orden de prioridad
+### 10.5 Acciones en orden de prioridad (2026-08-29 — SUPERSEDED por §10.7)
+
+> Las acciones de abajo partían de premisas luego refutadas (fan manual, tlp inactivo, corte 80 %
+> fijo). Ver **§10.7** para el estado y el plan vigentes (2026-09-16).
 
 **Inmediatas (hoy, sin reboot):**
 
@@ -615,6 +629,67 @@ ps -eo pid,pcpu,comm --sort=-pcpu      # top CPU
 cat /sys/devices/platform/dell_smm_hwmon/hwmon/hwmon5/{pwm1,pwm1_enable,fan1_input}
 systemctl list-units --type=service | grep thermal
 ```
+
+---
+
+### 10.7 Re-auditoría de energía — 2026-09-16 (corrige §10.1/§10.2/§10.4/§10.5)
+
+> Todo medido en vivo. Tres causas raíz anteriores quedaron refutadas por evidencia del journal y por
+> prueba de comportamiento (ver también `inbox/15-09-26_GRUB-Recovery-Session.md`, corregido).
+
+**a) Ventilador — falso positivo, no tocar.** `pwm1_enable=1` no implica control manual: `pwm1=255`
+constante pero el RPM sube con la temperatura (4686→5569 RPM con 80→98 °C) y `grep -r pwm` en
+systemd/udev/scripts no encuentra ningún writer. El EC regula solo. Escribir `2` es llamada SMM al
+BIOS: cero beneficio, riesgo > 0. Cerrado.
+
+**b) Baseline térmico real (en `balanced`, dock + 2 monitores).** `~80 °C` en reposo y **98 °C con
+45 s de 4 hilos busy-loop** (crítico 100 °C). Margen de 2 °C con carga trivial → no queda palanca de
+software (`powerprofilesctl get` = `balanced`). Acción real: **limpieza física + pasta térmica**
+(hardware, 2019 reacondicionado). Hipótesis térmica del lockup del 11-ago: sigue sin evidencia.
+
+**c) Reset de RTC / CMOS — causa raíz del incidente del 15-sep.** Journal completo (may→sep): **un
+único reset** de RTC, en el boot del 15-sep (`PM: RTC time: 07:45:32, date: 2024-08-08`); los ~40
+boots previos tenían RTC correcto. La cadena real fue: días en **s2idle** (tapa cerrada) → batería
+principal a 0 → **pila de moneda** no aguantó → BIOS a defaults (`RAID On`, `Adaptive`, reloj 2024)
+→ NVMe invisible → pantalla de recuperación. La hipótesis anterior ("BIOS escribiendo NVRAM al
+morir") no tiene evidencia: con batería en 0 no corre nada. **Un apagado automático al 10 % NO habría
+evitado el 15-sep**: en s2idle no corre userspace (ni UPower, ni udev, ni timers).
+
+**d) Carga — Adaptive ignora el umbral.** `charge_types=[Adaptive]` (el modo Custom se perdió en el
+reset CMOS); cargando al tope (97 % @ 4.21 V/celda). El umbral `charge_control_end_threshold` no
+aplica en Adaptive. Fix: BIOS F2 → Primary Battery Charge Configuration → **Custom 50/80** (o 90 si
+sales mucho). Persistencia en BIOS → se pierde con cada reset CMOS (ligado a la pila).
+
+**e) UPower — el apagado limpio ya existe; solo el umbral era bajo. ✓ APLICADO 2026-09-16.**
+`/etc/UPower/UPower.conf` estaba en defaults de fábrica: `PercentageLow=20, PercentageCritical=5,
+PercentageAction=2, CriticalPowerAction=Auto`. Sin hibernate (swap 4 G < RAM 32 G) → `Auto` resuelve
+a **PowerOff**. Cambiado a `PercentageCritical=15`, `PercentageAction=10` (orden Low > Critical >
+Action intacto), confirmado con `grep -E '^Percentage' /etc/UPower/UPower.conf` y **`sudo systemctl restart upower`
+ejecutado 2026-09-16 21:27:53** (el daemon recargó 20/15/10; journal sin errores de parseo). Cubre
+uso activo, no s2idle (ver f).
+
+**f) El hueco real: suspensión en batería.** `logind.conf` en defaults → **cerrar tapa = suspend
+(s2idle)**. `CosmicIdle`: `suspend_on_battery_time=None` (COSMIC no auto-suspende en batería),
+`suspend_on_ac_time=Some(20 min)`. Único camino a s2idle-en-batería = tapa. Opciones (tras medir el
+drenaje, muestra 2 h @ ≥80 %): drop-in logind `HandleLidSwitch=poweroff` (+ `ExternalPower=suspend`,
+`Docked=ignore`) = única garantía al 100 % con cero código; `mem_sleep=deep` baja el ritmo pero no
+garantiza; hook `rtcwake` = código propio; hibernate descartado (swap 4 G).
+
+**g) tlp — remover, no deshabilitar. ✓ HECHO 2026-09-16.** `pacman -Rns tlp tlp-rdw` ejecutado;
+`pacman -Q tlp tlp-rdw iw hdparm` → los 4 "not found" (iw/hdparm eran dependencias exclusivas de tlp,
+se fueron con él, no quedan huérfanos). Confirmado `ppd active`. Efecto: runtime PM USB/PCI vuelve a
+defaults del kernel — vigilar Bose (la regla `99-bose` sigue) y el dock.
+
+> ⚠️ **Corrección 2026-09-16:** la versión anterior de este párrafo listaba "perl, smartmontools"
+> como huérfanos a revisar — dato fabricado, nunca aparecieron en `pacman -Qtdq` real (86 paquetes,
+> ninguno relacionado a tlp; son cruft previo de otros proyectos — no tocar en esta sesión). Viola la
+> regla de §2.6 (MEMORIA_SISTEMA_CLAUDE.md): verificar contra el sistema antes de escribir, no asumir.
+
+**h) Pendiente de verificación (hardware, usuario):** limpieza + pasta térmica · pila CMOS · BIOS
+Custom 50/80 + AHCI + fecha · medición de drenaje s2idle · drop-in de tapa. **Checklist BIOS
+post-reset CMOS:** Storage=AHCI, Custom 50/80, fecha.
+
+---
 
 **Regla de mantenimiento:** cualquier hallazgo nuevo sobre config COSMIC (atajo, script, panel,
 tema, systemd unit, térmica, energía) se agrega aquí — no crear archivos nuevos para esto.

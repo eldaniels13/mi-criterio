@@ -392,6 +392,23 @@ DOCUMENTACIÓN PENDIENTE
   [ ]  Limpieza inofensiva de /tmp: `/tmp/aur-malware-check` y `/tmp/opencode-backup/`
 
 
+  ENERGÍA / ENCENDIDO — fibonacci (auditoría 16-09-26, ver COSMIC_setup_custom.md §10.7)
+  ─────────────────────────────────────────────────────────────────
+  [x]  UPower: PercentageCritical 5→15, PercentageAction 2→10 (auto-poweroff en uso activo)
+  [x]  `sudo systemctl restart upower` ejecutado 16-09-26 21:27:53 (daemon recargó 20/15/10)
+  [x]  tlp + tlp-rdw removidos (`pacman -Rns`; conflicto con power-profiles-daemon resuelto)
+  [ ]  BIOS (físico): Primary Battery Charge Config → Custom 50/80 (perdido en el reset CMOS,
+       quedó en Adaptive cargando al tope) + confirmar Storage=AHCI + corregir fecha/hora
+  [ ]  Medir drenaje en s2idle: muestra de 2h desde ≥80%, tapa cerrada, desenchufada
+       (NO 8h corridas — riesgo de repetir el incidente del 15-sep si la pila CMOS ya falló)
+  [ ]  Con el dato de drenaje: decidir drop-in `logind` `HandleLidSwitch=poweroff`
+       (+ `ExternalPower=suspend`, `Docked=ignore`) — único mecanismo con garantía 100%
+  [ ]  Hardware: limpieza + pasta térmica (98°C con 45s de carga trivial, margen 2°C real)
+  [ ]  Hardware: revisar/reemplazar pila de moneda CMOS (causa raíz del reset del 15-sep)
+  [ ]  Corregir dato fabricado en §10.7(g) si reaparece en algún merge futuro (perl/smartmontools
+       no existen en `pacman -Qtdq` real — ver corrección ya aplicada 2026-09-16)
+
+
   DECISIONES TOMADAS — NO REABRIR
   ─────────────────────────────────────────────────────────────────
   [x]  DE para hardware real: COSMIC (Wayland, tiling nativo, out-of-box)

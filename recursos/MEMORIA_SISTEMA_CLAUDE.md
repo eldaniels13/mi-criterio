@@ -106,6 +106,20 @@ Nunca escribir identificadores sensibles directamente en documentación, logs o 
 
 **Por qué:** estos archivos pueden ir a git, compartirse o indexarse. MAC/UUID pueden identificar el dispositivo o ayudar a ataques dirigidos. Escanear el contenido antes de cada Edit/Write.
 
+### 2.6 Causa raíz = evidencia del journal, no atributos
+Nunca declarar una causa raíz sin evidencia del journal (o prueba de comportamiento). Reglas:
+- **Verificar comportamiento, no atributos:** `cat .../pwm1_enable` no significa nada; el RPM subiendo
+  con la temperatura sí. Un atributo puede ser un espejo que no refleja el control real.
+- **Journal primero:** ante cualquier incidente de energía/crash, `journalctl` del boot afectado antes
+  de formular hipótesis (¿suspend? ¿wake? ¿reset de RTC? ¿fsck?).
+- **"Diseñado" ≠ "medido"**, e **hipótesis ≠ evidencia**: se documenta como hipótesis hasta que haya
+  evidencia.
+
+**Por qué:** ya van tres docs con causa raíz equivocada — incidente 11-ago ("i915"), 15-sep ("NVRAM
+escribiendo"), `COSMIC_setup_custom.md` §10.2 ("fan manual"). Cada una costó una sesión. Caso testigo:
+la obs 3152 de claude-mem ("Fan Stuck in Manual Mode") es falsa — el EC regula el ventilador solo.
+Fuente: sesión 2026-09-16.
+
 ---
 
 ## 3. Perfil de usuario
