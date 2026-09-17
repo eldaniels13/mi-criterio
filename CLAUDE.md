@@ -70,7 +70,7 @@ When eldaniels opens a session with "retomar", "hagamos pendientes", "qué urge?
 - `main` branch holds `perfil_maestro_eldaniels_v2.txt` — the source of truth for full context
 - Each `proyectos/P*/` file corresponds to a thematic lens that can be used independently
 - Commit when a meaningful update is made to any document (career change, new tool adopted, new project started)
-- Suggested commit style: `update P3: add geothermal research notes` or `perfil: new job at X`
+- Commit style: lowercase conventional, scope `P#`/`recursos` — ver `AGENTS.md` → Git conventions.
 
 ## Graphify
 
