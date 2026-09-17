@@ -683,7 +683,7 @@ defaults del kernel — vigilar Bose (la regla `99-bose` sigue) y el dock.
 > ⚠️ **Corrección 2026-09-16:** la versión anterior de este párrafo listaba "perl, smartmontools"
 > como huérfanos a revisar — dato fabricado, nunca aparecieron en `pacman -Qtdq` real (86 paquetes,
 > ninguno relacionado a tlp; son cruft previo de otros proyectos — no tocar en esta sesión). Viola la
-> regla de §2.6 (MEMORIA_SISTEMA_CLAUDE.md): verificar contra el sistema antes de escribir, no asumir.
+> regla de §2.6 (MEMORIA-SISTEMA-IA.md): verificar contra el sistema antes de escribir, no asumir.
 
 **h) Pendiente de verificación (hardware, usuario):** limpieza + pasta térmica · pila CMOS · BIOS
 Custom 50/80 + AHCI + fecha · medición de drenaje s2idle · drop-in de tapa. **Checklist BIOS

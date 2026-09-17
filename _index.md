@@ -128,7 +128,7 @@ Solo se actualiza cuando cambia identidad, criterio, o stack técnico.
 | Carpeta / Archivo | Propósito |
 |---|---|
 | `recursos/` | guías de referencia guardadas (Git, SSH, licencias, Claude Code) |
-| `recursos/MEMORIA_SISTEMA_CLAUDE.md` | migración completa de toda la memoria de Claude Code (feedback, proyectos, 50 obs claude-mem, jun 2026) |
+| `recursos/MEMORIA-SISTEMA-IA.md` | guía de IA agéntica (reglas de operación para cualquier agente en fibonacci) + migración de la memoria de Claude Code (feedback, proyectos, 50 obs claude-mem, jun 2026) |
 | `recursos/opencode_setup_reference.md` | setup OpenCode: keybinds, agentes (color/descripción), variantes, auto-compactación, consolidación data/config en el repo |
 | `recursos/skills_setup_reference.md` | skills cross-AI vía `npx skills`: layout canónico + symlinks por agente, fuentes, privacidad, caveat de seguridad |
 | `recursos/GUIA_INBOX_CROSS_AI.md` | formato canónico de captura inbox, vendor-neutral |

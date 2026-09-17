@@ -1,10 +1,12 @@
-# Memoria del Sistema — Claude Code · eldaniels
+# Memoria del Sistema — guía de IA agéntica · eldaniels
 
-> **Qué es este archivo.** Migración completa y sin pérdida de toda la memoria que
-> Claude Code guardaba fuera de este repo, traída a `mi-criterio/` porque confías
-> más en el contenido de esta carpeta.
+> **Qué es este archivo.** Guía de operación para **cualquier IA agéntica** que trabaje en
+> `fibonacci` (Arch Linux + COSMIC) como herramienta digital: reglas de trabajo, feedback y
+> memoria del sistema. Aplica por igual a Claude Code, OpenCode y cualquier agente futuro.
 >
-> **Dos fuentes de origen:**
+> **Origen.** Migración completa y sin pérdida de la memoria que **Claude Code** guardaba fuera
+> de este repo, traída a `mi-criterio/` porque confías más en el contenido de esta carpeta.
+> Dos fuentes:
 > 1. **Memoria de archivos** — `~/.claude/projects/-home-eldaniels/memory/` (feedback, proyectos, usuario).
 > 2. **claude-mem** — base de observaciones cruzadas entre sesiones (50 observaciones, may–jun 2026).
 >
@@ -61,7 +63,8 @@
 
 ## 2. Preferencias de trabajo (feedback)
 
-Reglas de cómo Claude debe trabajar contigo. Todas confirmadas por ti explícitamente.
+Reglas de cómo debe trabajar contigo **cualquier IA agéntica** en este dispositivo. Todas
+confirmadas por ti explícitamente.
 
 ### 2.1 Explicar antes de instalar o ejecutar
 Antes de cualquier comando que instale, modifique el sistema o cargue módulos, explicar:
@@ -118,6 +121,18 @@ Nunca declarar una causa raíz sin evidencia del journal (o prueba de comportami
 **Por qué:** ya van tres docs con causa raíz equivocada — incidente 11-ago ("i915"), 15-sep ("NVRAM
 escribiendo"), `COSMIC_setup_custom.md` §10.2 ("fan manual"). Cada una costó una sesión. Caso testigo:
 la obs 3152 de claude-mem ("Fan Stuck in Manual Mode") es falsa — el EC regula el ventilador solo.
+Fuente: sesión 2026-09-16.
+
+### 2.7 Limpieza de `/tmp` — nunca `rm -rf` con globs
+`/tmp` en fibonacci es **tmpfs** (RAM; se borra solo en cada reboot). Reglas:
+1. **Default = no hacer nada**: el tmpfs limpia en el próximo reboot.
+2. Si hay que borrar, solo **rutas absolutas exactas ya inspeccionadas** (`ls`/`du`), nunca
+   `rm -rf /tmp/*` ni globs — puedes tocar sockets X (`/tmp/.X11-unix`, `.X0-lock`) o los
+   `systemd-private-*` de servicios activos.
+3. Lo que se vigila suele ser efímero: `/tmp/aur-malware-check` y `/tmp/opencode-backup` ya no
+   existían (2026-09-16).
+
+**Por qué:** en una máquina con `/tmp` en RAM, borrar a mano no aporta y sí puede romper algo vivo.
 Fuente: sesión 2026-09-16.
 
 ---
