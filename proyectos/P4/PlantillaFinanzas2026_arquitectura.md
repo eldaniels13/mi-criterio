@@ -5,13 +5,19 @@
 > del 10-ago-2026. Actualizar **en su sitio**, no crear documentos nuevos por sesión.
 >
 > **Privacidad:** este doc no contiene cifras, saldos, ni nombres de instituciones
-> financieras. Las cuentas se refieren por su posición (`Saldos!B30`, `B31`…) o como
-> `Cuenta-A`, `Cuenta-B`. El mapeo real vive **solo** en el `.xlsx`, que está
-> gitignored. Este archivo sí se versiona.
+> financieras. Las cuentas se refieren por su posición (`Saldos!B31`, `B32`…) o como
+> `Cuenta-A`, `Cuenta-B`. El mapeo real vive **solo** en el `.xlsx`, que **desde
+> 16-sep-2026 vive fuera del repo** en
+> `~/Documents/Dineros/Finanzas-Personales/PlantillaFinanzas2026.xlsx` (antes estaba
+> gitignored dentro de `proyectos/P4/`; se sacó del árbol del repo por completo como
+> defensa en profundidad — `mi-criterio` es un repo pensado para pastear en
+> conversaciones de IA, no debe alojar cifras reales ni siquiera protegidas por
+> gitignore). Este archivo `.md` sí se versiona.
 >
 > **Para retomar con cualquier IA:** este `.md` + el `.xlsx` son suficientes. El `.md`
 > explica el modelo, los invariantes y el porqué de cada decisión; el `.xlsx` aporta
-> los nombres y las cifras. No hace falta precargar más contexto.
+> los nombres y las cifras. No hace falta precargar más contexto. Historial de
+> sesiones adicional (no necesario, pero disponible): ver §9.
 
 ---
 
@@ -31,8 +37,16 @@ No es un proyecto de software. La hoja **es** el producto; los scripts solo la a
 
 1. **Cerrar LibreOffice antes de escribir con openpyxl.** Si existe un `.~lock…#`, el
    archivo está abierto y escribir encima lo corrompe.
-2. **Respaldar antes de editar**, fuera del repo:
-   `~/Documents/Dineros/Finanzas personales/PlantillaFinanzas2026.bak-AAAAMMDD_HHMM.xlsx`
+2. **Respaldar antes de editar**, en la misma carpeta del archivo (fuera del repo):
+   `~/Documents/Dineros/Finanzas-Personales/PlantillaFinanzas2026.bak-AAAAMMDD_HHMM.xlsx`
+8. **`insert_rows` en `Saldos` desplaza TODO lo que está debajo**, no solo el bloque
+   donde se inserta. Categorías (§3), el bloque de cuentas con el invariante `G` (§4) y
+   el formato condicional del semáforo (rangos `G31:G40`/`G41`, ver §6 clase #9) usan
+   auto-referencias por número de fila que openpyxl **no ajusta solo**. Cualquier
+   inserción de fila debe reescribir a mano esas auto-referencias en todo lo que quedó
+   debajo, y también los rangos de formato condicional (`ws.conditional_formatting`).
+   Verificar siempre recalculando en LibreOffice y comparando `G` cuenta por cuenta
+   contra un backup pre-edición antes de confirmar que el invariante sigue intacto.
 3. **Parchear en vivo, nunca regenerar.** Hay datos reales tecleados a mano; ningún
    script debe reconstruir el libro desde cero.
 4. **openpyxl escribe fórmulas pero no las evalúa.** Tras guardar, hay que abrir el
@@ -67,7 +81,8 @@ un renglón.* Las columnas `Mes`, `Año` y `Semana` se eliminaron — eran deriv
 
 ### `Saldos` (antes `Catalogos`, renombrada 10-ago-2026)
 
-Una fila por cuenta desde la 30. Encabezados en la fila 29.
+Una fila por cuenta desde la 31 (desde 16-sep-2026; era desde la 30 antes de insertar
+la categoría `TME-Viaticos` en B21 — ver §6 clase #9). Encabezados en la fila 30.
 
 | Col | Campo | Origen |
 |---|---|---|
@@ -88,7 +103,7 @@ C = D + Σ Ingresos − Σ Egresos + E + Σ transferencias_entrantes − Σ tran
 G = ROUND(C − F, 2)   →   debe ser 0
 ```
 
-**Semáforo en `G30:G39`:**
+**Semáforo en `G31:G40`:**
 
 | Color | Condición | Diagnóstico |
 |---|---|---|
@@ -97,11 +112,16 @@ G = ROUND(C − F, 2)   →   debe ser 0
 | 🔴 Rojo fuerte | `G < 0` | El libro cree que hay **menos** dinero del que existe → falta registrar un ingreso o rendimiento, o hay un egreso duplicado |
 
 Cualquier rojo es error de registro. La meta permanente es toda la columna en verde.
-Explicación completa en el comentario de `Saldos!G29`.
+Explicación completa en el comentario de `Saldos!G30`.
 
-**`G40` es la excepción semántica:** no es un descuadre sino `=ROUND(SUM(F30:F39),2)`,
+**`G41` es la excepción semántica:** no es un descuadre sino `=ROUND(SUM(F31:F40),2)`,
 el dinero total. Verde si es positivo, rojo fuerte si es negativo (deber más de lo que
 se tiene = problema crítico).
+
+**Descuadres abiertos detectados 16-sep-2026 (no corregidos, quedan registrados para no
+perderlos):** `BBVA` con `G=200` y `Nu` con `G=-25243.19`. Ambos ya existían antes de la
+sesión de hoy (confirmado comparando contra el backup pre-edición) — son captura
+pendiente de eldaniels, no un efecto de los cambios de esta sesión.
 
 ### Por qué `E` (rendimientos) es manual y debe seguir siéndolo
 
@@ -174,6 +194,7 @@ Cada una causó un descuadre real. Sirven como checklist cuando `G ≠ 0`.
 | 6 | Match parcial de nombre | Una cuenta absorbe los movimientos de su sub-cuenta (`X` capturando `X Plus`) | Usar comparación exacta, nunca `in` |
 | 7 | Residuo de punto flotante | `G` se ve como 0 pero vale ~1e-12, el semáforo lo pinta rojo | Resuelto en la raíz con `ROUND(…,2)` |
 | 8 | Columna `E` mal cableada | Solo una fila sumaba `E` en su fórmula `C` | Comparar las fórmulas `C` entre filas |
+| 9 | `insert_rows` desfasa autoreferencias | Tras insertar una fila en `Saldos`, cada cuenta debajo calcula con los datos de la cuenta anterior (off-by-one) | Comparar `G` cuenta por cuenta contra un backup pre-edición tras cualquier inserción de fila |
 
 **Errores históricos ya cerrados (jul-2026):** Dashboard con `#ref!` por funciones
 localizadas de LibreOffice (`si.error`, `sumar.si.conjunto`) que no migran al guardar
@@ -184,7 +205,7 @@ formato US + configuración regional en inglés.
 
 ---
 
-## 7. Estado al 10-ago-2026
+## 7. Estado al 10-ago-2026 (ver actualización 16-sep-2026 más abajo)
 
 - **Conciliación cerrada.** Las 9 cuentas con saldo real conocido dan `G = 0`.
 - `Catalogos` renombrada a `Saldos` (27 fórmulas y 4 named ranges actualizados).
@@ -199,7 +220,16 @@ formato US + configuración regional en inglés.
 
 1. **Dashboard** — siguiente etapa. Ver `contexto_dashboard_claude_web.md`.
 2. Borrar el bloque `Saldos!A1:D28` (KPIs que pertenecen al Dashboard) **después** de
-   verificar que el Dashboard reproduce esas métricas.
+   verificar que el Dashboard reproduce esas métricas. Mapeo de migración acordado
+   (16-sep-2026), sin construir aún:
+   - Gasto por categoría (hoy `Saldos!B2:B21` + totales `C`/`D`) → gráfico de **pastel**
+     (distribución del mes) + tabla dinámica filtrable por periodo y categoría.
+   - Evolución del ahorro en el tiempo → gráfico de **línea**.
+   - Fijo vs Variable (named ranges `Fijo`/`Variable`, existen sin usar, ver pendiente 6)
+     → gráfico de **barras** apiladas.
+   - KPIs (Ingreso/Egreso/Ahorro/Saldo líquido) → tarjetas. Detalle completo de cómo
+     construir todo esto (pivots, agrupamiento por fecha, slicers, gráfico conectado) ya
+     está en `contexto_dashboard_claude_web.md` — no duplicar aquí.
 3. `Inversiones`: agregar columna de tasa implícita; incorporar todos los instrumentos.
 4. Migrar `Tarjeta` a `Origen` + `Destino` con dropdown (§5).
 5. Migrar los saldos iniciales (hoy sumas manuales embebidas en la fórmula, tipo
@@ -208,15 +238,57 @@ formato US + configuración regional en inglés.
 7. Categorizar las filas con `Categoria` vacía.
 8. Configuración regional de LibreOffice a español (México) para que el tecleo de
    fecha no reordene día/mes.
+9. Resolver los descuadres abiertos en `BBVA` (`G=200`) y `Nu` (`G=-25243.19`) — ver §4.
+
+### Actualización 16-sep-2026
+
+- Archivo movido fuera del repo: ver §8 (nueva ubicación).
+- Categoría nueva `TME-Viaticos` añadida a `CatEgreso` (ahora `Saldos!$B$2:$B$21`), con
+  sus fórmulas de total/promedio igual que las demás categorías. Motivo: gasto TME que
+  no encaja en ninguna categoría existente (ej. paquetería). Los gastos TME que sí
+  encajan en una categoría existente (gasolina/uber → `transporte`, teléfono →
+  `internet/movil`) se quedaron o se movieron a esa categoría — no todo lo relacionado a
+  TME es automáticamente `TME-Viaticos`.
+- `TransCodes` (`Listas!$B$2:$B$75`) ganó `Nu Turbo->Nu` y `Nu Cajita->Nu` para poder
+  registrar movimientos entre esas sub-cuentas de inversión y `Nu`.
+- Se encontró y corrigió la clase de error #9 (§6): insertar la fila de la categoría
+  nueva desplazó también el bloque de cuentas (§4) y el formato condicional del
+  semáforo sin ajustar sus autoreferencias. Corregido y verificado recalculando en
+  LibreOffice contra un backup pre-edición — ninguna cuenta cambió de `G` salvo por el
+  desfase de numeración de fila.
 
 ---
 
 ## 8. Soberanía de datos
 
 - Cifras, transacciones, saldos y nombres de institución viven **exclusivamente** en el
-  `.xlsx` local. Está gitignored (`.gitignore:133`) y no debe salir del equipo.
-- Los respaldos van fuera del repo, en `~/Documents/Dineros/Finanzas personales/`.
+  `.xlsx`, que desde 16-sep-2026 vive **fuera del repo**:
+  `~/Documents/Dineros/Finanzas-Personales/PlantillaFinanzas2026.xlsx`. Antes estaba
+  gitignored dentro de `proyectos/P4/` (`.gitignore:139`); se sacó del árbol del repo
+  por completo — `mi-criterio` es un repo pensado para pastear en conversaciones de IA,
+  no debe alojar cifras reales ni protegidas solo por gitignore.
+- Los respaldos van en la misma carpeta: `~/Documents/Dineros/Finanzas-Personales/`.
 - Este documento y `audit_finanzas.py` sí se versionan, y deben permanecer libres de
   información sensible o rastreable. Antes de commitear, verificar que no se colaron
   nombres de banco ni montos.
 - Sin sincronización a la nube sin consentimiento explícito.
+
+---
+
+## 9. Memoria entre sesiones
+
+Este documento es la fuente canónica y basta por sí solo (ver nota al inicio). Además
+existe bitácora complementaria, útil pero no necesaria para retomar el trabajo:
+
+- **Memory file de Claude Code:**
+  `~/.claude/projects/-home-eldaniels-Codes-mi-criterio/memory/project_plantilla_finanzas_2026.md`
+  (indexado en `MEMORY.md` del mismo directorio). Resume el modelo y el invariante en
+  forma compacta, pensado para cargarse automáticamente al inicio de sesión.
+- **Historial de sesiones vía claude-mem:** buscar con el skill `mem-search`
+  (`search(query="PlantillaFinanzas", project="mi-criterio")` o `"Saldos"`,
+  `"reconciliación"`, `"TME"`) para encontrar sesiones pasadas de trabajo en este
+  archivo y su razonamiento, con IDs de observación fechados.
+
+Ninguno de los dos sustituye a este `.md` — son bitácora de proceso, no la
+especificación. Si algo en la memoria contradice este documento, este documento manda;
+la memoria puede estar desactualizada.
