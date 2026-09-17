@@ -389,7 +389,8 @@ DOCUMENTACIÓN PENDIENTE
        Regla de oro: NUNCA NOPASSWD sobre ~/.local/bin/secaudit ni `sudo secaudit`.
   [ ]  FASE 3 (opcional): AIDE con baseline confiable, YARA+ClamAV en `--deep`,
        revisar la lista de checks de `archcanary` (Bash, MIT)
-  [ ]  Limpieza inofensiva de /tmp: `/tmp/aur-malware-check` y `/tmp/opencode-backup/`
+  [x]  Limpieza de /tmp: obsoleta — /tmp es tmpfs (se borra en reboot); los archivos vigilados
+       (`aur-malware-check`, `opencode-backup`) ya no existían (ver MEMORIA-SISTEMA-IA.md §2.7)
 
 
   ENERGÍA / ENCENDIDO — fibonacci (auditoría 16-09-26, ver COSMIC_setup_custom.md §10.7)
@@ -405,8 +406,6 @@ DOCUMENTACIÓN PENDIENTE
        (+ `ExternalPower=suspend`, `Docked=ignore`) — único mecanismo con garantía 100%
   [ ]  Hardware: limpieza + pasta térmica (98°C con 45s de carga trivial, margen 2°C real)
   [ ]  Hardware: revisar/reemplazar pila de moneda CMOS (causa raíz del reset del 15-sep)
-  [ ]  Corregir dato fabricado en §10.7(g) si reaparece en algún merge futuro (perl/smartmontools
-       no existen en `pacman -Qtdq` real — ver corrección ya aplicada 2026-09-16)
 
 
   DECISIONES TOMADAS — NO REABRIR
