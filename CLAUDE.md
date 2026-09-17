@@ -64,6 +64,9 @@ When eldaniels opens a session with "retomar", "hagamos pendientes", "qué urge?
 
 ## Git Conventions
 
+- **The agent NEVER runs git commands** (`add`, `commit`, `push`, `reset`, `log`, `status`, `diff`, …).
+  It only *proposes* the exact commands; eldaniels runs them himself. Approving a plan or saying
+  "execute" does **not** authorize running git. Source of truth: `AGENTS.md` → Git conventions.
 - `main` branch holds `perfil_maestro_eldaniels_v2.txt` — the source of truth for full context
 - Each `proyectos/P*/` file corresponds to a thematic lens that can be used independently
 - Commit when a meaningful update is made to any document (career change, new tool adopted, new project started)

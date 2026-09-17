@@ -50,6 +50,10 @@ guide: `proyectos/P2/deployment_landing_pages.md`).
 
 ## Git conventions
 
+- **The agent NEVER runs git commands** — not `add`, `commit`, `push`, `reset`, `log`, `status`,
+  `diff`, or any other. It only *proposes* the exact commands; eldaniels runs them himself.
+  Non-negotiable: approving a plan or saying "execute" does **not** authorize running git.
+  (Violated once, 2026-09-16 — hence explicit.)
 - Work on `feature/N-*` branches; feature branches get merged into local `main`. `origin/main`
   (public, `git@github.com:eldaniels13/mi-criterio.git`) is pushed deliberately and currently
   lags local `main` by dozens of commits — do not assume local == remote.
