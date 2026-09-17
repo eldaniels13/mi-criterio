@@ -5,6 +5,12 @@
 **Estado inicial:** Error `0xc0000225` — "A required device isn't connected or can't be accessed"  
 **Estado final:** ✓ Restaurado 100%, cero pérdida de datos
 
+> ⚠️ **Corregido 2026-09-16 (evidencia del journal).** La causa raíz NO fue "BIOS escribiendo NVRAM
+> al morir": la laptop murió **suspendida en s2idle** y la **pila CMOS** no aguantó el 0 % → reset de
+> BIOS (RAID On, Adaptive, reloj 2024). Un apagado automático al 10 % **no habría evitado** este
+> incidente. Corregidos: §2.1 (particiones), §3 (causa raíz), §6.2, §7.2. Ver
+> `proyectos/P2/COSMIC_setup_custom.md` §10.7.
+
 ---
 
 ## 1. Problema Inicial
@@ -30,15 +36,19 @@ Storage: Kingston NV3 500GB M.2 NVMe (interno, NO externo como estaba documentad
 Boot: UEFI, Thunderbolt 3, USB 3.1
 ```
 
-**Particionamiento:**
+**Particionamiento (verificado 2026-09-16 con `lsblk`):**
 ```
-nvme0n1p1: ESP (FAT32, ~260MB, SYSTEM label)
+nvme0n1p1: ESP (FAT32, 260MB, label SYSTEM)
 nvme0n1p2: LUKS (crypto_LUKS 2)
-  └─ cryptroot (LVM container)
-    ├─ vg0-lv_root (ext4, ~300GB)
-    ├─ vg0-lv_home (ext4, ~150GB)
-    └─ vg0-lv_swap (swap, 8GB)
+  └─ cryptlvm (LVM container — nombre real; en la recuperación se abrió como "cryptroot")
+    ├─ vg0-lv_root (ext4, 50GB)
+    ├─ vg0-lv_swap (swap, 4GB)
+    └─ vg0-lv_home (ext4, 422.7GB)
 ```
+
+> ⚠️ **Datos corregidos 2026-09-16:** la primera versión de este doc decía root ~300GB / home ~150GB
+> / swap 8GB. Lo real es root 50GB / home 422.7GB / swap 4GB. El swap de 4GB < RAM (32GB)
+> **descarta hibernate** como mitigación.
 
 **SO:** Arch Linux 7.2.2-arch1-1 + COSMIC DE
 
@@ -77,14 +87,22 @@ nvme0n1p2: LUKS (crypto_LUKS 2)
 
 ## 3. Causa Raíz
 
-**Cadena de eventos:**
-1. BIOS estaba en modo RAID On (no AHCI) — posiblemente por cambios previos de configuración
-2. Laptop se apagó por batería completamente agotada
-3. En ese momento, BIOS estaba escribiendo en NVRAM (la tabla EFI/UEFI)
-4. Apagón forzado → **NVRAM corrupta** (verificado con `efibootmgr -v` mostrando datos hexadecimales basura)
-5. Firmware Dell no encontró entrada UEFI válida para GRUB → fallback a recovery genérico
+**Cadena de eventos (CORREGIDA 2026-09-16 con evidencia del journal):**
+1. La laptop quedó **suspendida (s2idle)** con la tapa cerrada — último log del arranque previo:
+   `2026-09-13 23:33:30 PM: suspend entry (s2idle)`, sin ninguna línea posterior.
+2. Durante s2idle no corre userspace (ni UPower, ni udev, ni timers) → la batería se agotó hasta 0.
+3. Batería principal a 0 → la **pila de moneda (CMOS)** no aguantó → el BIOS volvió a defaults:
+   `RAID On` (default Dell), `Adaptive`, reloj a `2024-08-08` (evidencia: `PM: RTC time: 07:45:32,
+   date: 2024-08-08` en el arranque del 15-sep; **único reset de RTC en ~4 meses de journal**).
+4. Con `RAID On`, el controlador AHCI remapea el NVMe → el firmware no encuentra la ESP → pantalla de
+   recuperación genérica.
+5. **NO** hubo "BIOS escribiendo NVRAM al morir": con batería en 0 no corre nada. La corrupción de
+   NVRAM descrita en la primera versión era una hipótesis sin evidencia.
 
 **Nota:** Aunque la pantalla de error decía "Windows Recovery", la causa NO era Windows (ya no instalado). Era el firmware Dell mostrando su pantalla de fallback genérica.
+
+**Consecuencia clave:** un apagado automático al 10 % **no habría evitado** este incidente — durante
+s2idle no corre nada de userspace. El hueco real es la suspensión en batería (ver §6.2 corregido).
 
 ---
 
@@ -217,16 +235,21 @@ df -h             # Particiones montadas correctamente
 **Realidad:** BIOS mal configurado causó que el NVMe no fuera detectado como dispositivo de arranque.  
 **Riesgo:** Repitiendo un diagnóstico incorrecto sin revisar BIOS primero.
 
-### 6.2 Causa raíz sin resolver: i915 freeze bajo batería crítica
+### 6.2 Causa raíz: corte de energía — CORREGIDA (2026-09-16)
 
-**Antecedente (documentado):** Primera corrupción (agosto 2026) causada por compositor GPU i915 colgándose cuando batería < 5%.
+**Antecedente real (agosto 2026):** lockup total en batería 10-20 % → hard power-off → fsck barrió
+inodos huérfanos. La hipótesis "bug del driver i915 en batería crítica" fue **descartada por falta de
+evidencia** (el journal no muestra `Resetting chip`/GPU HANG); ver
+`P8_Backup_Wiki/freeze_i915_fsck_incidente.md` §7.
 
-**Problema:** Mitigaciones aplicadas (Magic SysRq, systemctl rules) son reactivas, no preventivas.
+**Causa raíz del 15-sep (corregida):** no fue "apagón durante escritura de NVRAM", sino **drenaje a 0
+durante s2idle** + **pila CMOS débil** → reset de BIOS. Ver §3.
 
-**Sin solución:**
-- No hay apagado automático limpio cuando batería alcanza umbral crítico
-- Sigue siendo posible apagón forzado durante escritura en disco/NVRAM
-- Esta es la **segunda vez en 1 mes** que ocurre
+**Sin resolver (el hueco real):**
+- No hay acción de userspace posible durante s2idle → el apagado automático al 10 % cubre uso activo,
+  no suspensión.
+- El único mecanismo que garantiza cero drenaje con la tapa cerrada es `HandleLidSwitch=poweroff`
+  (drop-in de logind) — o aceptar el riesgo midiendo el drenaje primero.
 
 ### 6.3 Falta de respaldo
 
@@ -258,24 +281,22 @@ rsync -av --delete \
 
 **Beneficio:** Si el próximo fallo daña LVM, recuperación es trivial desde backup externo.
 
-### 7.2 [CRÍTICA] Resolver apagón por batería crítica
+### 7.2 [CRÍTICA] Apagado limpio por batería crítica — el mecanismo ya está instalado
 
-**Opción A: Power management daemon + shutdown hook**
-```bash
-pacman -S power-profiles-daemon
-# Configurar en /etc/power-profiles-daemon.conf:
-# battery_low_level = 15%
-# battery_low_action = shutdown  # en lugar de suspend/hibernate
-```
+**Opción correcta (verificada 2026-09-16): UPower.** Ya está en el sistema y hace exactamente esto.
+`/etc/UPower/UPower.conf` (defaults de fábrica): `PercentageLow=20, PercentageCritical=5,
+PercentageAction=2, CriticalPowerAction=Auto`. Sin hibernate (swap 4 GB < RAM 32 GB) → `Auto` =
+**PowerOff**. Solo hay que subir los umbrales: `PercentageCritical=15`, `PercentageAction=10`. Cero
+archivos nuevos.
 
-**Opción B: Systemd service personalizado**
-```bash
-# Monitor batería vía /sys/class/power_supply/BAT0/capacity
-# Si < 10% → ejecutar shutdown -h now
-# Evita que BIOS escriba mientras hay apagón inminente
-```
+**Opción descartada — `power-profiles-daemon.conf`:** ppd **no** tiene `battery_low_level` ni
+`battery_low_action`; no gestiona acciones por batería baja. La propuesta original era inválida.
 
-**Nota:** El i915 compositor freeze sigue siendo problema (requiere BIOS/driver update, fuera de alcance), pero un apagado limpio a 15% evita corrupción de NVRAM.
+**Opción descartada — service systemd propio:** reimplementa lo que UPower ya hace; más código, más
+superficie, mismo resultado.
+
+**⚠️ Límite (el punto ciego del doc original):** esto cubre **uso activo**, no **s2idle**. El 15-sep
+ocurrió suspendida. Ver §6.2.
 
 ### 7.3 [RECOMENDADO] Documentar esquema de particiones
 
@@ -349,9 +370,9 @@ lvdisplay
 
 | Fecha | Evento | Resolución |
 |-------|--------|-----------|
-| Ago 2026 | i915 freeze bajo batería → corrupción FS | fsck + npm symlink rebuild |
-| Sep 15 2026 | Apagón → NVRAM corrupta → GRUB lost | BIOS RAID→AHCI + grub-install |
-| Sep 15 2026 | Falta de respaldo documentado | Pendiente: rsync + systemd.timer |
+| Ago 2026 | Lockup total en batería 10-20 % → hard power-off → corrupción FS | fsck + npm symlink rebuild |
+| Sep 15 2026 | s2idle → batería a 0 → reset CMOS (RAID On, Adaptive, reloj 2024) → NVMe invisible | BIOS RAID→AHCI + grub-install |
+| Sep 15 2026 | Falta de respaldo documentado | Pendiente: `respaldar-fibonacci` + timer |
 
 ---
 
