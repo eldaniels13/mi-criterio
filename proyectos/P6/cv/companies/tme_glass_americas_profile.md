@@ -1,6 +1,8 @@
 # TME Glass Americas — Company Profile
 
-> Términos económicos confidenciales (salario, comisiones, cifras internas, cartera) viven FUERA del repo, en `~/Documents/Chamba/TME Glass Americas/`. Este archivo solo guarda información pública de empresa y el registro de carrera de eldaniels.
+> Términos económicos confidenciales (salario, comisiones, cifras internas, cartera) viven FUERA del repo, en `~/Documents/Chamba/TME Glass Americas/privado/` (bloqueada estructuralmente para IA no-local vía `permissions.deny`). Este archivo solo guarda información pública de empresa y el registro de carrera de eldaniels.
+>
+> **Fuente canónica ampliada:** `~/Documents/Chamba/TME Glass Americas/CONTEXTO_TME.md` — contrato, cláusulas, clientes pseudonimizados, bitácora completa. Este archivo se mantiene liviano a propósito; no dupliques su contenido aquí.
 
 ## Datos generales (públicos)
 

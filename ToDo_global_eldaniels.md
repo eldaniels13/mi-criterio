@@ -408,6 +408,26 @@ DOCUMENTACIÓN PENDIENTE
   [ ]  Hardware: revisar/reemplazar pila de moneda CMOS (causa raíz del reset del 15-sep)
 
 
+  TME GLASS AMERICAS — SYNC + PERÍMETRO DE DATOS (25-09-26)
+  ─────────────────────────────────────────────────────────────────
+  [ ]  Re-enlazar Syncthing laptop-tme (Windows) ↔ fibonacci, misma WiFi.
+       · Falta emparejar dispositivos: obtener el Device ID completo en la GUI
+         de laptop-tme; el de fibonacci se saca de su propia GUI (no se guarda aquí).
+       · Endurecer ambos a LAN-only: discovery global off, relays off, NAT/UPnP off,
+         crash reporting off; discovery local ON.
+       · Confirmar en Windows: ¿carpeta en unidad mapeada (Z:\) o local? ¿Syncthing
+         como servicio o app de usuario? (un servicio no ve unidades mapeadas).
+       · Carpeta `tme-ventas`: Send & Receive + versionado Simple (5 copias).
+       · .stignore canónico vía `#include .stignore.shared` (ver CONTEXTO_TME §14).
+  [ ]  VERIFICAR perímetro privado/ — permissions.deny NO confirmado (cae a prompt,
+       no bloquea). Reproducir con archivo señuelo; revisar globs de settings de
+       repo + usuario; investigar canal "archivo cambió en disco" que filtra diffs.
+       Si el JSON no garantiza → volumen cifrado montado on-demand.
+  [ ]  Reconciliar códigos CTE-01–CTE-04 (CONTEXTO_TME §5) contra el mapeo real —
+       SOLO eldaniels, nunca la IA usando datos vistos por la fuga.
+  → Arranque completo: ~/Documents/Chamba/TME Glass Americas/CONTEXTO_TME.md §14
+
+
   DECISIONES TOMADAS — NO REABRIR
   ─────────────────────────────────────────────────────────────────
   [x]  DE para hardware real: COSMIC (Wayland, tiling nativo, out-of-box)
