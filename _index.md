@@ -32,6 +32,7 @@ Procesamiento: semanal o con `/process-inbox`.
 | `conversacion_mexico_economia_caveman.pdf` | PDF local | pendiente (sesión P5 asignada · local-only, gitignored) |
 | `08-09-26_handoff_respaldo-gaby-runbook.md` | handoff | pendiente (sesión P8×P2: rescate Carta Blanca ✅ + runbook backup + limpieza Gaby; sustituto FreeCell → Aisleriot ✅, stats a validar en dispositivo) |
 | `10-09-26_handoff_opencode-keybinds.md` | handoff | pendiente (sesión P2×P8: keybinds OpenCode ✅ + consolidación data/config en repo ✅; agentes propios pendientes) |
+| `24-09-26_handoff_wifi_telcel_fibonacci.md` | handoff | incidente cerrado (workaround USB-C) · fusión → `proyectos/P2/COSMIC_setup_custom.md` §11.6 |
 
 ---
 
@@ -51,7 +52,7 @@ Criterio consolidado por lente. Solo llega aquí lo que ya fue revisado.
 | `stack_ia_local_veredicto.md` | decisión: stack IA local CPU-only |
 | `Plan: Stack IA local privado completo para CPU-only (3 workflows).txt` | plan infra IA local |
 | `HANDOFF_LLM_agentico_local.md` | handoff maestro: LLM agéntico local, decisiones D1-D10, estado OpenCode |
-| `COSMIC_setup_custom.md` | setup COSMIC/Arch: atajos, scripts, térmica/energía, shell/navegador/privacidad, CLIs IA globales (§12 deepcode) |
+| `COSMIC_setup_custom.md` | setup COSMIC/Arch: atajos, scripts, térmica/energía, shell/navegador/privacidad, red (incidente WiFi/tethering §11.6), CLIs IA globales (§12 deepcode) |
 | `cutwindow2_contexto.md` | contexto IDE y rutas del proyecto nesting engine |
 | `arquitectura_noticias_sin_sesgo.md` | diseño sistema RSS/GDELT/LLM local sin sesgo ni telemetría |
 | `restmo_monitor_tuya.md` | monitor caudalímetro Restmo vía Tuya Cloud API |

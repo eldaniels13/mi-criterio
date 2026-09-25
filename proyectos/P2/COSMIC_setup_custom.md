@@ -814,6 +814,64 @@ Sin cambios permanentes al sistema. Si hBlock se actualiza, CleverTap vuelve a b
 
 Análisis comparativo de VPN conservado en `proyectos/P2/arch_linux_security_audit_2026-05-23.md` §VPN (fuente original: `inbox/23-05-26_vpn-privacidad-y-seguridad-linux.md` — Surfshark salió favorito por balance precio/Linux/privacidad, mayo 2026). **Decisión posterior (agosto 2026, no reabrir): NO usar VPN.** `ip route` sin interfaces tunnel (tun/wg/ppp), `which mozillavpn` → not found, ningún proceso VPN activo — confirmado en las sesiones de troubleshooting de red de agosto. El caso de uso que motivó el análisis de mayo (redes públicas, movilidad) no se materializó en necesidad operativa real.
 
+### 11.6 WiFi no asocia en router móvil ajeno — incidente cerrado por workaround (2026-09-24)
+
+**Síntoma:** `wlo1` no conecta a un router móvil 4G (WPA2-PSK) aunque un Android sí entra a la
+misma red. NetworkManager agota 90 s → `no-secrets` / `Timeout expired` tras aceptar la contraseña.
+
+**Punto de falla (regla general):** el log real es `journalctl -u wpa_supplicant -f` — la unidad
+activa es `wpa_supplicant.service`, no la templated `wpa_supplicant@wlo1.service` (puede estar
+`dead`). El intento muere en **`associate`**, antes de cualquier 4-way handshake (nunca aparece
+`WRONG_KEY`): rechazo de asociación **802.11** a nivel de capa de enlace / lado del AP, no
+credenciales ni cifrado.
+
+```
+wlo1: SME: Trying to authenticate with <BSSID> (SSID='<SSID>' freq=2432 MHz)
+wlo1: Trying to associate with <BSSID> ...
+wlo1: CTRL-EVENT-SSID-TEMP-DISABLED ... reason=CONN_FAILED
+```
+
+Diagnóstico reproducible:
+
+```bash
+systemctl status wpa_supplicant.service
+journalctl -u wpa_supplicant -f &      # en paralelo:
+nmcli connection up "<SSID>" --ask
+```
+
+**Descartado con evidencia (no reabrir):** contraseña (verificada carácter por carácter), keyring
+(`gnome-keyring-daemon.service` no existe: COSMIC usa el portal), `cloned-mac-address permanent`,
+WPA3/SAE/PMF (scan: WPA2-PSK CCMP+TKIP, `pmf=0`), banda (2.4GHz: 2432 MHz canal 5 y 2452 MHz
+canal 9; 5GHz descartado), reg domain (el journal ya emite `REGDOM-CHANGE … alpha2=MX`; se evaluó
+`sudo iw reg set MX`, innecesario), **límite de clientes** (>10 dispositivos en la red). El bug de
+§9.1 (`sudo rechaza` la contraseña correcta) **no aplica** — el fallo es de asociación, no de tecleo.
+
+**Hipótesis única restante:** filtro MAC (whitelist) del router. **No verificable sin el panel.**
+
+**Descartado — entrar/modificar el panel del router:** `http://192.168.1.1/` responde, pero pide
+una contraseña de admin que no se tiene (no es `admin`/`admin123` ni la del WiFi) y **la red es
+privada de un tercero de confianza**: no se toca configuración ajena. Incidente cerrado por
+practicidad.
+
+**Workaround ejecutado:** compartir internet del Cubot por **USB-C ↔ USB-C** ("Uso de red
+compartido por USB") → aparece como `enp0s20f0u1` / `Wired connection 2`. Internet inmediato, sin
+tocar el router.
+
+**Truco reutilizable — alcanzar el LAN del router desde la laptop vía tethering:** el teléfono
+hace NAT hacia su upstream, así que el panel es alcanzable aunque la laptop no logre asociarse:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://192.168.1.1/    # → 200
+```
+
+**Registro histórico (router TCL/JRD, no retomado):** panel = SPA Vue; API JSON-RPC en
+`/jrd/webapi` (acciones `Login`, `GetMacFilterSettings`, …), cookie de sesión `t`, header estático
+`_TclRequestVerificationKey`. El análisis de login quedó incompleto — alternativa descartada.
+
+**[!] Privacidad:** SSID, BSSID, MACs, contraseñas y tokens omitidos a propósito — repo público
+(mismo criterio que §9.6). Referencia muerta del handoff: `topics/system-administration.md`
+(memoria no versionada, inexistente en el repo).
+
 ---
 
 ## 12. DeepCode CLI — instalación global npm (2026-09-05)
