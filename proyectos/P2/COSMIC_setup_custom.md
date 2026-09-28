@@ -966,6 +966,7 @@ Dentro del TUI: `/model` (modelo, thinking, effort), `/plan`, `/resume`, `/fork`
 | `micled-invert` | Invierte LED `micmute` según mute real | §2 |
 | `hwinfo` | Snapshot hardware: RAM/disco/térmico, sin root | §2 |
 | `open-finanzas` | Abre la plantilla de finanzas P4 (detecta lock) | §2 |
+| `open` | Abre archivos/dirs con xdg-open, rutas relativas al cwd (sin args: cwd) | §13.5 |
 | `claude-desktop` | Lanza Claude Desktop | — |
 | `hermes` / `hermes-agent` / `hermes-acp` | Wrappers de Hermes (venv) | — |
 
@@ -1053,6 +1054,34 @@ Sin dependencias, sin red, sin root; se niega a correr como root. Dos tiers: `se
 
 Diseño completo, chequeos, falsos positivos resueltos, síntesis de herramientas evaluadas y
 plan de Fase 2 (helper privilegiado + NOPASSWD): **`proyectos/P2/secaudit_auditoria_local.md`**.
+
+---
+
+### 13.5 `open` — apertura de archivos desde terminal (2026-09-27)
+
+Script `~/.local/bin/open` (0755), backend `xdg-open` puro: respeta `~/.config/mimeapps.list`,
+así que se comporta igual que el doble clic (texto→codium, markdown→cosmic-edit,
+PDF/imágenes→firefox, audio/video→celluloid, directorios→cosmic-files).
+
+| Caso | Comportamiento |
+|---|---|
+| `open archivo.pdf` | ruta relativa al cwd; `realpath -s` canonicaliza sin resolver symlinks y neutraliza nombres que empiezan con `-` |
+| `open a.pdf b.png` | uno o varios; cada archivo independiente, exit 1 si alguno falla |
+| `open` sin args | abre el directorio actual en cosmic-files (estilo macOS) |
+| archivo inexistente | mensaje a stderr, exit 1, no lanza nada |
+
+Salida: `0` ok · `1` archivo inexistente o fallo de `xdg-open` · `127` sin `xdg-open`.
+
+**Por qué script y no alias:** lección `secaudit` (§13.4) — binario canónico en `~/.local/bin`,
+invocable desde cualquier shell y por agentes; `~/.zshrc` no se tocó (cero superficie en el
+shell interactivo).
+
+**Caveats:** (1) `xdg-utils` 1.2.1 no conoce COSMIC en su `detectDE()` → cae a `gio open`
+(gio ya instalado), que funciona igual; (2) si algún paquete futuro instala `/usr/bin/open`,
+este script lo tapa por precedencia de `~/.local/bin` — intencional; (3) no acepta URLs
+(valida existencia de archivo primero) — para URLs, `xdg-open` directo.
+
+Respaldo: `~/arch-setup-backup/configs/usr-bin/open`.
 
 ---
 

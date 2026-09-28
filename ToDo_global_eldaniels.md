@@ -393,6 +393,16 @@ DOCUMENTACIÓN PENDIENTE
        (`aur-malware-check`, `opencode-backup`) ya no existían (ver MEMORIA-SISTEMA-IA.md §2.7)
 
 
+  OPEN — APERTURA DE ARCHIVOS DESDE TERMINAL (27-09-26)
+  ─────────────────────────────────────────────────────────────────
+  [x]  Script canónico `~/.local/bin/open` (xdg-open; rutas relativas al cwd;
+       sin args abre el cwd; multi-archivo; error claro si no existe).
+       Doc: COSMIC_setup_custom.md §13.5 · respaldo en
+       ~/arch-setup-backup/configs/usr-bin/open
+  [ ]  Evaluar en uso: imágenes hoy abren en firefox (mimeapps.list);
+       si molesta, cambiar asociación a visor dedicado
+
+
   ENERGÍA / ENCENDIDO — fibonacci (auditoría 16-09-26, ver COSMIC_setup_custom.md §10.7)
   ─────────────────────────────────────────────────────────────────
   [x]  UPower: PercentageCritical 5→15, PercentageAction 2→10 (auto-poweroff en uso activo)
