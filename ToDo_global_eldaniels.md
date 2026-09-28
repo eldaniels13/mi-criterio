@@ -399,6 +399,9 @@ DOCUMENTACIÓN PENDIENTE
        sin args abre el cwd; multi-archivo; error claro si no existe).
        Doc: COSMIC_setup_custom.md §13.5 · respaldo en
        ~/arch-setup-backup/configs/usr-bin/open
+  [x]  Prueba real 27-09-26: `open README.md` → codium (exit 0), `open` sin args →
+       cosmic-files. Bug detectado y corregido: `xdg-open` 1.2.1 no soporta `--`
+       (primera versión fallaba; stderr ya no se silencia)
   [ ]  Evaluar en uso: imágenes hoy abren en firefox (mimeapps.list);
        si molesta, cambiar asociación a visor dedicado
 

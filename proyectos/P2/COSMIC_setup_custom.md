@@ -1076,12 +1076,20 @@ Salida: `0` ok · `1` archivo inexistente o fallo de `xdg-open` · `127` sin `xd
 invocable desde cualquier shell y por agentes; `~/.zshrc` no se tocó (cero superficie en el
 shell interactivo).
 
-**Caveats:** (1) `xdg-utils` 1.2.1 no conoce COSMIC en su `detectDE()` → cae a `gio open`
-(gio ya instalado), que funciona igual; (2) si algún paquete futuro instala `/usr/bin/open`,
-este script lo tapa por precedencia de `~/.local/bin` — intencional; (3) no acepta URLs
-(valida existencia de archivo primero) — para URLs, `xdg-open` directo.
+**Caveats:** (1) `xdg-utils` 1.2.1 no reconoce COSMIC en su `detectDE()` (queda vacío →
+`DE=generic` → `open_generic`), que resuelve la app con `xdg-mime query filetype` + el `.desktop`
+asociado — respeta `mimeapps.list` igual; (2) `xdg-open` 1.2.1 **no soporta `--`** (probado:
+"unexpected option" + exit 1); no hace falta, `realpath -s` ya entrega ruta absoluta; (3) si
+algún paquete futuro instala `/usr/bin/open`, este script lo tapa por precedencia de
+`~/.local/bin` — intencional; (4) no acepta URLs (valida existencia de archivo primero) — para
+URLs, `xdg-open` directo.
 
 Respaldo: `~/arch-setup-backup/configs/usr-bin/open`.
+
+**Probado en sesión real 2026-09-27:** `open README.md` → codium (PID con el archivo abierto),
+exit 0; `open` sin args → cosmic-files en el cwd; archivo inexistente → stderr + exit 1. La
+primera versión usaba `xdg-open --` y fallaba; corregido tras la prueba (stderr de `xdg-open`
+ya no se silencia, para diagnóstico).
 
 ---
 
