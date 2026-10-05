@@ -13,6 +13,8 @@
   [ ]  2. Liberar espacio en fibonacci (tras cerrar la recuperación)
   [ ]  3. Cerrar endurecimiento de energía de fibonacci (otra sesión · ver
         "ENERGÍA / ENCENDIDO — fibonacci": tapa suspend→hibernate, BIOS, etc.)
+        → PAUSADA 04-10-26 · handoff inbox/04-10-26_handoff_energia-fibonacci.md
+          (swapfile 10 extents, `Max free extent` 1.97 GiB → reanudar tras #2)
   [~]  4. Limpieza de sesiones vacías en Claude Code
         → script+doc listos; falta correr --ejecutar (ver sección "LIMPIEZA
           SESIONES VACÍAS — CLAUDE CODE")
@@ -547,6 +549,11 @@ DOCUMENTACIÓN PENDIENTE
   [~]  Tapa: implementar suspend → hibernate tras 1 h (systemd 262): swapfile 16 G + `resume=` +
        test real de hibernación + drop-in logind `HandleLidSwitch=suspend-then-hibernate` +
        `HibernateDelaySec=1h` + UPower `CriticalPowerAction=Hibernate` (tras test OK)
+       · ❄️ Pausado 04-10-26: swapfile /home = **10 extents**; `e2freefrag` lv_home `Max free
+         extent` = 1.97 GiB → contigüidad imposible en el layout actual; VG **100 % asignado**
+         (LV dedicado → encoger /home offline). Sin `resume=` ni reboot. Reanudar tras #2:
+         `sudo e2freefrag /dev/mapper/vg0-lv_home`. Detalle:
+         inbox/04-10-26_handoff_energia-fibonacci.md
   [ ]  Hardware: limpieza + pasta térmica (98°C con 45s de carga trivial, margen 2°C real)
   [ ]  Hardware: revisar/reemplazar pila de moneda CMOS **CR-2032** (causa raíz del reset del 15-sep)
 
