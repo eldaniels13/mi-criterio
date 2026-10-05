@@ -376,7 +376,9 @@ Cálculo (no medición): primer turno en frío con un 1.5B a ~26–32 tok/s → 
 
 **Estado de Hermes (2026-10-04):** `~/.hermes/config.yaml` tiene `model.default: nomic-embed-text` con provider `ollama-launch` (127.0.0.1:11434): **es un modelo de embeddings, no chatea** → hay que corregirlo al crear el perfil local. `~/.hermes/profiles/` no existe aún. Telemetría de Hermes apagada.
 
-**Diseño de perfiles propuesto (aún NO creados):**
+**Diseño de perfiles (CREADOS 2026-10-04: `soberano-gratis` y `remoto-andamio`, ver ToDo "SOBERANÍA IA LOCAL"):**
+- Hallazgo: Hermes **rechaza arrancar con <64K de contexto** (`agent/agent_init.py:1903`, `MINIMUM_CONTEXT_LENGTH = 64_000`). Por eso `soberano-gratis` fija `model.context_length: 65536`; Ollama debe servir ese mismo `num_ctx` (Modelfile) o truncará el prefijo en silencio.
+- Candidato local elegido: `granite4.1:3b` (ficha de Ollama verificada 04-10-26: 2.1 GB, 128K de contexto, Apache-2.0, tool-calling declarado). NO medido ni probado en esta CPU; el 1.5B también "declaraba" tools y falló.
 - `soberano` — modelo local (Ollama), `--no-skills`/solo skills propias de mi-criterio, toolsets mínimos (terminal, file; sin web, browser, computer_use, image_gen), sin red. Principio rector: privado, offline, auditable.
 - `remoto` — "ayuda temporal": modelo remoto (DeepSeek V4 / Claude), toolsets amplios, uso explícito y puntual.
 - Creación sugerida: `hermes profile create soberano --no-skills --description "..."` y `hermes profile create remoto --clone`.

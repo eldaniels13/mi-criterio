@@ -406,9 +406,19 @@ DOCUMENTACIÓN PENDIENTE
   [ ]  Medir prompt propio de Pi con `--no-skills --no-extensions`; prefix cache en
        un harness real (2º turno)
   [ ]  Recortar las 52 skills de marketing del descubrimiento (Pi/OpenCode/Hermes)
-  [ ]  Corregir `~/.hermes/config.yaml`: `model.default` = nomic-embed-text (embeddings,
-       no chatea). Crear perfiles Hermes `soberano` (local, sin red) y `remoto`
-       (ayuda temporal) — diseño en HANDOFF §12
+  [x]  Perfiles Hermes creados 04-10-26 (sin alias): `soberano-gratis` (--no-skills,
+       model granite4.1:3b @ ollama-launch, context_length 65536 = piso de Hermes,
+       toolsets solo terminal/file/todo/memory/session_search/clarify, sin .env remoto)
+       y `remoto-andamio` (--clone del default). Uso: `hermes -p soberano-gratis`.
+  [ ]  `remoto-andamio` aún hereda `model.default: nomic-embed-text` (embeddings, no
+       chatea) → fijar el modelo remoto con `hermes -p remoto-andamio setup`/`/model`
+  [ ]  Para estrenar `soberano-gratis` (en este orden, tras liberar disco):
+       1) `ollama rm deepseek-coder:6.7b` (3.8 GB; sin tools, 7 tok/s prefill, 1.5 gen)
+          y retirar su referencia en ~/.zshrc:116 (OLLAMA_MODEL) y opencode.jsonc
+       2) `ollama pull granite4.1:3b` (2.1 GB) — no medido ni probado todavía
+       3) Modelfile derivado con `PARAMETER num_ctx 65536` (si no, Ollama trunca a 4096
+          en silencio) + verificar con `ollama ps` (columna CONTEXT)
+       4) test de `tool_calls` (HANDOFF §12) ANTES de abrir el perfil en Hermes
   [ ]  Prototipo Nivel 1: etiquetado de archivos del inventario de backup con
        `format` JSON-schema (cola asíncrona), medir exactitud
   [ ]  Verificar con fuentes primarias lo citado por los subagentes (BFCL oficial,
