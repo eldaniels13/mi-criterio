@@ -3,6 +3,7 @@
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
   Actualizado: 2026-10-04 — cola multi-sesión + recuperación backupFRIDA
+           + limpieza de sesiones vacías de Claude Code (script y doc listos)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
@@ -12,7 +13,9 @@
   [ ]  2. Liberar espacio en fibonacci (tras cerrar la recuperación)
   [ ]  3. Cerrar endurecimiento de energía de fibonacci (otra sesión · ver
         "ENERGÍA / ENCENDIDO — fibonacci": tapa suspend→hibernate, BIOS, etc.)
-  [ ]  4. Limpieza de sesiones vacías en Claude Code
+  [~]  4. Limpieza de sesiones vacías en Claude Code
+        → script+doc listos; falta correr --ejecutar (ver sección "LIMPIEZA
+          SESIONES VACÍAS — CLAUDE CODE")
   [ ]  5. Retomar modelos locales soberanos (otra sesión · ver "SOBERANÍA
         IA LOCAL — SEGUIMIENTO": OLLAMA_MODELS, granite4.1:8b, etc.)
 
@@ -410,6 +413,62 @@ DOCUMENTACIÓN PENDIENTE
        issues de Ollama, licencias de Claude Code/Codex)
   [ ]  Documentar en principios: ninguna herramienta de agente evaluada es copyleft
        (todas MIT/Apache/FSL); criterio vigente = open source + local + sin telemetría
+
+  LIMPIEZA SESIONES VACÍAS — CLAUDE CODE (04-10-26)   [P2]
+  ─────────────────────────────────────────────────────────────────
+  Doc canónico: recursos/limpieza_sesiones_claude_code.md
+  Script: .claude/scripts/limpiar_sesiones_vacias.py (dry-run por defecto)
+
+  QUÉ ES: Claude Code crea ~/.claude/projects/<slug>/<id>.jsonl al arrancar y
+  no lo borra si sales sin escribir. Medido: 18 en proyectos propios (15
+  mi-criterio + 3 TME, 617 KB) = 14% de las entradas de /resume. El disco es
+  ruido (1.1% de bytes); el coste real es la UX de /resume.
+
+  HECHOS VERIFICADOS:
+  · Vacía = 0 líneas type=user/assistant sin isMeta. Su contenido es solo
+    metadato + attachments de hooks (regenerables); "last-prompt" sin texto.
+  · "Usuario escribió pero no hubo respuesta" NO es vacía (el criterio estricto
+    la preserva).
+  · claude-mem NO indexa por .jsonl (indexa por hooks UserPromptSubmit): una
+    vacía no entra a su índice vectorial (Chroma); solo deja fila vacía en su
+    tabla sdk_sessions. Borrar .jsonl NO limpia esas filas — tarea aparte si
+    algún día molesta en su viewer.
+  · El proyecto del observer (-home-eldaniels--claude-mem-observer-sessions =
+    cwd ~/.claude-mem/observer-sessions) es de claude-mem y él lo gestiona
+    (visto bajar de ~120 a 91 .jsonl). EXCLUIDO del barrido.
+  · Sesión activa = ~/.claude/sessions/*.json (sessionId + cwd). Fuente
+    autoritativa para no borrar la sesión en curso.
+  · Hooks SessionEnd/SessionStart existen en Claude Code 2.1.285
+    (sources: startup|resume|clear|compact). Descartado auto-borrado por
+    SessionEnd: carrera al cerrar + no arregla claude-mem igual.
+
+  DECISIÓN: Opción A — manual. Sin disparador automático; se corre a mano
+  cuando /resume se ensucie (con este volumen, cada 2-4 semanas basta).
+
+  CÓMO CERRAR (pendiente):
+  [ ] 1. Dry-run — revisar que TODO candidato diga "0 mensajes" (solo metadato):
+           python3 ~/Codes/mi-criterio/.claude/scripts/limpiar_sesiones_vacias.py
+  [ ] 2. Borrado reversible (respalda y luego borra; si copia falla, no borra):
+           python3 ~/Codes/mi-criterio/.claude/scripts/limpiar_sesiones_vacias.py \
+             --ejecutar --backup ~/.local/share/claude-sessions-backup
+  [ ] 3. Confirmar /resume limpio. Al estar seguro, tirar el respaldo (0.6 MB):
+           rm -rf ~/.local/share/claude-sessions-backup/<sello>
+         Restaurar si hiciera falta:
+           cp -r ~/.local/share/claude-sessions-backup/<sello>/* ~/.claude/projects/
+  [ ] 4. Commit (eldaniels):
+           git add .claude/scripts/limpiar_sesiones_vacias.py \
+             recursos/limpieza_sesiones_claude_code.md _index.md \
+             ToDo_global_eldaniels.md
+           git commit -m "feat(P2): limpieza manual de sesiones vacías de Claude Code"
+
+  PREVENCIÓN (generar menos): `claude -p "consulta"` para consultas rápidas y
+  `/resume` para retomar, en vez de abrir y salir.
+
+  FUTURO OPCIONAL (si el manual molesta): el script ya es trigger-agnóstico
+  (--silencioso, exit 0, --min-age-dias). Disparadores evaluados: systemd user
+  timer (estable, desacoplado) o SessionStart hook (inmediato, en ruta caliente
+  — exigiría age-gate --min-age-dias 7).
+
 
   OPENCODE — PERSONALIZACIÓN Y CONSOLIDACIÓN (10-09-26)
   ─────────────────────────────────────────────────────────────────

@@ -132,6 +132,7 @@ Solo se actualiza cuando cambia identidad, criterio, o stack técnico.
 | `recursos/MEMORIA-SISTEMA-IA.md` | guía de IA agéntica (reglas de operación para cualquier agente en fibonacci) + migración de la memoria de Claude Code (feedback, proyectos, 50 obs claude-mem, jun 2026) |
 | `recursos/opencode_setup_reference.md` | setup OpenCode: keybinds, agentes (color/descripción), variantes, auto-compactación, consolidación data/config en el repo |
 | `recursos/skills_setup_reference.md` | skills cross-AI vía `npx skills`: layout canónico + symlinks por agente, fuentes, privacidad, caveat de seguridad |
+| `recursos/limpieza_sesiones_claude_code.md` | higiene de máquina: barrido de sesiones vacías de Claude Code en `~/.claude/projects` (dry-run default, excluye observer de claude-mem; hallazgo: no afecta el índice de claude-mem) |
 | `recursos/GUIA_INBOX_CROSS_AI.md` | formato canónico de captura inbox, vendor-neutral |
 | `recursos/AUR_Atomic_Arch_2026_Informe.md` | informe forense: supply-chain attack AUR jun 2026 (1.937 paquetes) |
 | `recursos/Herramientas_IA_Evaluadas.md` | resúmenes críticos: open-notebook, OmniRoute, diagram-design, project-nomad |
