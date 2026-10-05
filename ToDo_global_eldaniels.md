@@ -2,7 +2,56 @@
   TODO GLOBAL UNIFICADO — eldaniels · 2026-03-27
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
+  Actualizado: 2026-10-04 — cola multi-sesión + recuperación backupFRIDA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+  COLA MULTI-SESIÓN (04-10-26) — orden sugerido
+  ─────────────────────────────────────────────────────────────────
+  [~]  1. Recuperación backupFRIDA — PAUSADA, reanudable (detalle abajo)
+  [ ]  2. Liberar espacio en fibonacci (tras cerrar la recuperación)
+  [ ]  3. Cerrar endurecimiento de energía de fibonacci (otra sesión · ver
+        "ENERGÍA / ENCENDIDO — fibonacci": tapa suspend→hibernate, BIOS, etc.)
+  [ ]  4. Limpieza de sesiones vacías en Claude Code
+  [ ]  5. Retomar modelos locales soberanos (otra sesión · ver "SOBERANÍA
+        IA LOCAL — SEGUIMIENTO": OLLAMA_MODELS, granite4.1:8b, etc.)
+
+
+  RECUPERACIÓN backupFRIDA — PAUSADA (04-10-26)
+  ─────────────────────────────────────────────────────────────────
+  PhotoRec detenido con sesión guardada → se reanuda en el punto exacto.
+  · Checkpoint: ~/backupFRIDA-recuperacion/checkpoint/ (photorec.ses + .log)
+    y copia viva en ~/photorec.ses (+ ~/photorec.ses.bak) — NO BORRAR.
+  · Offset guardado: 85,942,272 sectores (~44 GB de 453 GB de vg0-lv_home).
+  · Recuperados: 19,754 archivos en /var/tmp/recuperacion/recup.*
+  · Scripts: ~/backupFRIDA-recuperacion/{pausar,offload_usb,reanudar,script_frida}.sh
+
+  REANUDAR (desde ~):
+    sudo photorec /log /d <DESTINO> /dev/mapper/vg0-lv_home
+    → Proceed → "Continue previous session? (Y/N)" → Y
+    (<DESTINO> en USB externa, p.ej. /run/media/eldaniels/USB/recuperacion/recup2)
+
+  PAUSAR DE NUEVO:
+    Ctrl+C en PhotoRec → Enter en [Quit]
+    bash ~/backupFRIDA-recuperacion/pausar.sh
+    cp -p ~/photorec.ses ~/photorec.ses.bak
+    Si algo falla:
+      sudo cp -p ~/backupFRIDA-recuperacion/checkpoint/photorec.ses ~/photorec.ses
+
+  LIBERAR LOCAL (USB):
+    bash ~/backupFRIDA-recuperacion/offload_usb.sh <USB>   # rsync -aH
+    verificar du → sudo rm -rf /var/tmp/recuperacion /var/tmp/revision
+
+  PENDIENTES DE LA RECUPERACIÓN:
+  [ ] Esperar la lista .md de la laptop de Frida (script_frida.sh) y cruzar
+      nombre+tamaño contra lo recuperado (desde la copia en USB)
+  [ ] Revisar antes de purgar:
+      · /var/tmp/revision/fotos/ (218 candidatas) + galeria_frida
+      · /var/tmp/revision/_revisar_manual/ (fotos_similares, cache_*,
+        versiones_viejas) + galeria_dup / galeria_cache_*
+      · /var/tmp/revision/{docs,audio,video,backupFRIDA_recuperados}
+  [ ] Empaquetar backupFRIDA final + devolver documentos de forma segura
+  [ ] Purga final y liberación total de espacio en fibonacci
 
 
   CARRERA / TRACK ENERGÍA NACIONAL (May 2026 — voz ChatGPT)
