@@ -2,7 +2,7 @@
 
 **Purpose:** Complete reference for DeepSeek, ChatGPT, and Claude to understand current Arch Linux configuration and make informed suggestions for UI modifications, system tweaks, battery display, workspace indicators, statusline customization, and other desktop environment improvements.
 
-**Last updated:** 2026-06-18  
+**Last updated:** 2026-09-28  
 **Valid for conversations about:** Arch Linux, COSMIC DE, i3wm, Hyprland, system configuration, UI/UX tweaks, statusline customization, hardware-software integration
 
 ---
@@ -12,18 +12,20 @@
 ### Desktop Environment (Active)
 - **Current WM/DE:** COSMIC DE (Rust-based, System76 project)
 - **Next targets:** i3wm, then Hyprland
-- **OS:** Arch Linux (7.0.11-arch1-1)
+- **OS:** Arch Linux (rolling; kernel 7.2.3-arch1-3)
 - **Shell:** zsh
 
 ### Hardware
 | Component | Specs |
 |-----------|-------|
 | Laptop | Dell Latitude 5400 |
-| CPU | i7-8665U (4 cores, 8 threads, low power) |
+| CPU | Intel i7-8665U (4c/8t, 8 MB, 1.9–4.8 GHz, 15 W TDP, vPro) |
 | RAM | ~32 GB |
-| Storage | Kingston NV3 500GB M.2 NVMe (USB-C external) |
+| Storage (internal) | 512 GB NVMe (`nvme0n1`, INTEL SSDPEKNU512GZ) — LUKS2 + LVM (`vg0`: root 50 G, swap 4 G, home ~423 G) |
+| Storage (external) | Kingston NV3 500 GB M.2 en carcasa USB-C (`tenochtitlan`) |
+| Battery | 68 Wh 4-cell (health ~69 %); charge limit 50/80 (BIOS Custom) |
 | Monitors | 2× Yodoit 15.6" FHD IPS (USB-C / HDMI) |
-| Connectivity | Thunderbolt 3, 3× USB 3.1 Gen 1, USB-C |
+| Connectivity | Thunderbolt 3 (JHL6340 Alpine Ridge) · 3× USB-A 3.1 Gen1 · USB-C 3.1 Gen2 (DP Alt-Mode + PD 65 W charging) · HDMI 1.4b · RJ-45 · microSD · microSIM |
 | Hub | UGREEN Revodok Pro 210 (10-in-1, Dual HDMI, PD 3.0 100W) |
 | IPv6 | Disabled |
 

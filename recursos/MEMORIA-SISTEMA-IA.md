@@ -326,16 +326,18 @@ Prefieres gestión manual de ventanas según tu uso. **No sugerir ni implementar
 ### Por qué se reinició aquella vez
 El kernel se actualizó `6.19.11-arch1-1` → `6.19.12-arch1-1` sin reiniciar. Los módulos en disco eran de 6.19.12 pero el kernel corriendo era 6.19.11 → desincronización → `modprobe mmc_block` falló con "Module not found".
 
-### Pendiente tras reinicio (puede que ya resuelto — verificar)
-1. **Verificar micro SD:** slot lateral del Dell; debe aparecer como `/dev/mmcblk0`. Chequear `lsblk | grep mmc`.
-2. **Renombrar dispositivos USB** a labels reconocibles:
+### Estado de dispositivos (actualizado 2026-09-27)
 
-   | Dispositivo | Qué es | Label | Notas |
-   |---|---|---|---|
-   | `sda` | Kingston DataTraveler USB 57.7G | `ARCH_202604` | ISO9660 read-only — no se puede renombrar fácil (re-grabar ISO) |
-   | `sdb2` | Kingston NV3 M.2 en carcasa USB 465.7G | `Kingston NV3` | NTFS → renombrar con `ntfslabel` |
-   | `mmcblk0` | Micro SD 128GB | desconocido | pendiente detectar formato |
-3. **Probar safe-eject en vivo:** Super+Shift+E con dispositivos conectados, verificar picker fuzzel.
+| Dispositivo | Qué es | Label | Notas |
+|---|---|---|---|
+| DataTraveler 57.7 G (serial `E0D55EA5749C19A0E9DC018C`) | Kingston DataTraveler 3.0 USB | `RESPALDO-USB` | Ahora **NTFS** (formateado 2026-09-27 con GNOME Disks). Historia: ISO `ARCH_202604` (read-only) → ext4 → NTFS. Prueba 2 GB escritura/lectura OK (~10 MB/s, stick lento). |
+| NV3 M.2 en carcasa USB 465.7 G | Kingston NV3 (`tenochtitlan`) | `Kingston NV3` | NTFS → renombrar con `ntfslabel` |
+| Micro SD 128 GB | slot lateral del Dell | desconocido | pendiente detectar formato; aparecería como `/dev/mmcblk0` |
+
+- **safe-eject en vivo:** ✅ confirmado por eldaniels (usa Super+Shift+E habitualmente) — cierra el pendiente previo.
+- **GUI de discos:** `gnome-disk-utility` (`gnome-disks`, GPL-2.0-or-later, instalada 2026-09-27) es la
+  herramienta elegida para gestionar/particionar/formatear unidades externas; backend `udisks2`.
+  También sirve para "Restaurar imagen de disco" (hacer USB booteable) cuando haga falta.
 
 ---
 

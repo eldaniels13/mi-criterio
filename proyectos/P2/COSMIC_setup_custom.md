@@ -655,10 +655,13 @@ principal a 0 → **pila de moneda** no aguantó → BIOS a defaults (`RAID On`,
 morir") no tiene evidencia: con batería en 0 no corre nada. **Un apagado automático al 10 % NO habría
 evitado el 15-sep**: en s2idle no corre userspace (ni UPower, ni udev, ni timers).
 
-**d) Carga — Adaptive ignora el umbral.** `charge_types=[Adaptive]` (el modo Custom se perdió en el
-reset CMOS); cargando al tope (97 % @ 4.21 V/celda). El umbral `charge_control_end_threshold` no
-aplica en Adaptive. Fix: BIOS F2 → Primary Battery Charge Configuration → **Custom 50/80** (o 90 si
-sales mucho). Persistencia en BIOS → se pierde con cada reset CMOS (ligado a la pila).
+**d) Carga — Custom 50/80 aplicado y verificado. ✓ HECHO (verificado 2026-09-27).** `charge_types`
+pasó de `[Adaptive]` a **Custom**: sysfs `charge_control_start_threshold=50`,
+`charge_control_end_threshold=80`, y la batería se detuvo en 80 % con AC conectado (`upower -i` →
+`pending-charge`, 80 %) — el umbral ya aplica. El manual Dell (Power management → *Primary Battery
+Charge Configuration*) lista las opciones Adaptive (default), Standard, ExpressCharge, Primarily AC
+use y Custom (start/stop); Custom requiere *Advanced Battery Charge Configuration* en disabled (lo
+está). Persistencia en BIOS → se pierde con cada reset CMOS (ligado a la pila).
 
 **e) UPower — el apagado limpio ya existe; solo el umbral era bajo. ✓ APLICADO 2026-09-16.**
 `/etc/UPower/UPower.conf` estaba en defaults de fábrica: `PercentageLow=20, PercentageCritical=5,
@@ -668,12 +671,16 @@ Action intacto), confirmado con `grep -E '^Percentage' /etc/UPower/UPower.conf` 
 ejecutado 2026-09-16 21:27:53** (el daemon recargó 20/15/10; journal sin errores de parseo). Cubre
 uso activo, no s2idle (ver f).
 
-**f) El hueco real: suspensión en batería.** `logind.conf` en defaults → **cerrar tapa = suspend
-(s2idle)**. `CosmicIdle`: `suspend_on_battery_time=None` (COSMIC no auto-suspende en batería),
-`suspend_on_ac_time=Some(20 min)`. Único camino a s2idle-en-batería = tapa. Opciones (tras medir el
-drenaje, muestra 2 h @ ≥80 %): drop-in logind `HandleLidSwitch=poweroff` (+ `ExternalPower=suspend`,
-`Docked=ignore`) = única garantía al 100 % con cero código; `mem_sleep=deep` baja el ritmo pero no
-garantiza; hook `rtcwake` = código propio; hibernate descartado (swap 4 G).
+**f) Suspensión en batería — drenaje medido y decisión (2026-09-27).** `logind.conf` en defaults →
+**cerrar tapa = suspend (s2idle)**. `CosmicIdle`: `suspend_on_battery_time=None` (COSMIC no
+auto-suspende en batería), `suspend_on_ac_time=Some(20 min)`. Único camino a s2idle-en-batería = tapa.
+**Drenaje medido** (tapa cerrada, desenchufada, 27-sep 18:27→20:48): 38 % → 35 % en 2 h 21 min =
+**0.60 W ≈ 1.3 %/h ≈ 10 % en 8 h** (histórico en
+`/var/lib/upower/history-charge-DELL_C5GV285-68-2159.dat`). Dato clave: en s2idle **no corre
+userspace** (UPower/udev/timers congelados) → el apagado al 10 % solo aplica con la laptop despierta;
+el 15-sep no se habría evitado solo con el umbral. **Decisión:** suspend → hibernate tras 1 h
+(systemd 262 `suspend-then-hibernate`: el RTC despierta, hiberna y apaga limpio; al volver, sesión
+idéntica). Implementación y test de hibernación: pendientes (se documentan aquí al medirse).
 
 **g) tlp — remover, no deshabilitar. ✓ HECHO 2026-09-16.** `pacman -Rns tlp tlp-rdw` ejecutado;
 `pacman -Q tlp tlp-rdw iw hdparm` → los 4 "not found" (iw/hdparm eran dependencias exclusivas de tlp,
@@ -685,9 +692,28 @@ defaults del kernel — vigilar Bose (la regla `99-bose` sigue) y el dock.
 > ninguno relacionado a tlp; son cruft previo de otros proyectos — no tocar en esta sesión). Viola la
 > regla de §2.6 (MEMORIA-SISTEMA-IA.md): verificar contra el sistema antes de escribir, no asumir.
 
-**h) Pendiente de verificación (hardware, usuario):** limpieza + pasta térmica · pila CMOS · BIOS
-Custom 50/80 + AHCI + fecha · medición de drenaje s2idle · drop-in de tapa. **Checklist BIOS
-post-reset CMOS:** Storage=AHCI, Custom 50/80, fecha.
+**h) Estado (2026-09-27).** ✅ Verificado contra el sistema: BIOS **Custom 50/80** activo ·
+Storage=**AHCI** (`lspci`: SATA controller [AHCI Mode], driver `ahci`) · fecha/RTC correctos (NTP
+activo) · **drenaje s2idle 0.60 W**. ⏳ Pendiente hardware: limpieza + **pasta térmica** · **pila CMOS
+CR-2032** (causa raíz del 15-sep) · implementar y probar el diseño de tapa (suspend→hibernate 1 h).
+**Checklist BIOS post-reset CMOS:** Storage=AHCI, Custom 50/80, fecha.
+
+**i) Carga por USB-C PD 65 W — hallazgo (2026-09-27).** fibonacci carga por el puerto USB-C:
+`/sys/class/power_supply/ucsi-source-psy-USBC000:001` → `voltage_now=20000000` (20 V),
+`current_max=3250000` (3.25 A), `usb_type=C [PD] PD_PPS` → contrato **PD de hasta 65 W** (consumo real
+observado al cargar ≈24 W). El manual Dell solo especifica adaptadores **barril E5 65 W/90 W (19.5 V,
+7.4 mm)** — **no documenta la carga USB-C**, así que este dato se verifica contra el sistema.
+
+**Especificaciones Dell relevantes** (*Setup and Specifications*, sep-2026):
+- **Batería:** 68 Wh 4-celdas (7.6 V, ExpressCharge); salud medida **69.3 %** (`energy-full` 47.15 /
+  `energy-full-design` 68.00 Wh); 300 ciclos (paquete estándar); carga en apagado: estándar 4 h /
+  ExpressCharge 2 h (16-45 °C); operación: carga 0-50 °C, descarga 0-60 °C; **pila botón CR-2032**.
+- **Adaptador:** E5 65 W y 90 W, barril 7.4 mm, salida 19.5 V (3.34 A / 4.62 A). Sin mención de USB-C (ver i).
+- **Puertos:** 3× USB-A 3.1 Gen1 · USB-C 3.1 Gen2 con DisplayPort / **Thunderbolt 3 opcional**
+  (presente: JHL6340 Alpine Ridge) · HDMI 1.4b · RJ-45 GbE · microSD · microSIM.
+- **BIOS Power management:** Primary Battery Charge Configuration (Adaptive/Standard/ExpressCharge/
+  Primarily AC/Custom start-stop), Advanced Battery Charge Configuration (debe estar *disabled* para
+  Custom), Peak Shift, Block Sleep, USB Wake Support, Wake on AC.
 
 ---
 
@@ -871,6 +897,12 @@ curl -s -o /dev/null -w "%{http_code}\n" http://192.168.1.1/    # → 200
 **[!] Privacidad:** SSID, BSSID, MACs, contraseñas y tokens omitidos a propósito — repo público
 (mismo criterio que §9.6). Referencia muerta del handoff: `topics/system-administration.md`
 (memoria no versionada, inexistente en el repo).
+
+**[!] Actualización 2026-09-27 (reporte de eldaniels):** el mismo síntoma de no-asociación se
+reprodujo en **otra laptop Linux (Zorin 18.1)** sobre una red ajena → apunta a interacción
+**AP/router móvil ↔ Linux ↔ tarjeta de red**, no específico de fibonacci. Tarjeta de fibonacci:
+**Intel CNVi `8086:9df0`** (Wireless-AC 9560, driver `iwlwifi`). El incidente no se reabre; queda como
+evidencia de que no era configuración local de fibonacci.
 
 ---
 
