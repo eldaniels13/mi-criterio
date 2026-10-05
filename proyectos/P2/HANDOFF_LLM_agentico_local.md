@@ -361,10 +361,10 @@ El prefill cae al crecer el contexto y al crecer el modelo (inferencia: un denso
 | Harness | tools | Prompt+tools | Nota |
 |---|---|---|---|
 | Hermes v0.21.0 | 19 | ~18–23k tok | del `request_dump` y de `agent.log` (in=17123 / 22774) |
-| OpenCode 1.18.34 | 10 | ~29.8k tok | system 83 k chars (+ 104 skills en `~/.agents/skills/`) |
-| Pi 1.0.2 (MIT) | 4 | ~16.7k tok | **con** las 104 skills descubiertas (52 k de 55 k chars del system son skills). Prompt propio sin skills: NO medido (comando de prueba denegado). El "<1000 tokens" de un blog es incompatible con lo medido hasta ahora |
+| OpenCode 1.18.34 | 10 | ~29.8k tok | system 83 k chars (+ 52 skills en `~/.agents/skills/`) |
+| Pi 1.0.2 (MIT) | 4 | ~16.7k tok | **con** las 52 skills descubiertas (52 k de 55 k chars del system son skills). Prompt propio sin skills: NO medido (comando de prueba denegado). El "<1000 tokens" de un blog es incompatible con lo medido hasta ahora |
 
-Cálculo (no medición): primer turno en frío con un 1.5B a ~26–32 tok/s → Hermes ~10–12 min, OpenCode ~15–17 min. Con un 8B denso, ×4–5. **En esta CPU la elección del harness y el recorte de skills pesan más que el modelo.** Las 104 skills de marketing (`~/.agents/skills/`, `~/.hermes/skills/`) inflan el prompt de TODAS las herramientas.
+Cálculo (no medición): primer turno en frío con un 1.5B a ~26–32 tok/s → Hermes ~10–12 min, OpenCode ~15–17 min. Con un 8B denso, ×4–5. **En esta CPU la elección del harness y el recorte de skills pesan más que el modelo.** Las 52 skills de marketing (`~/.agents/skills/`, `~/.hermes/skills/`) inflan el prompt de TODAS las herramientas.
 
 **Investigación delegada (fuentes secundarias, SIN verificar en primario; verificar antes de decidir):**
 - **Modelos con tool-calling nativo** (informe A, 04-oct-2026): `gpt-oss:20b` (MoE 3.6B activos, 14 GB, Apache-2.0; bug abierto ollama#17638 HTTP 500 al parsear tool_calls), `granite4.1:8b` (denso, 5.3 GB, Apache-2.0, BFCL v3 68 % autorreportado IBM), `qwen3:30b` (19 GB, Apache-2.0; casi llena el disco). Nadie reporta benchmark en i7-8665U. Benchmarks agregadores (vectorwire, phaseo) ≠ leaderboard oficial de Berkeley.
@@ -387,7 +387,7 @@ Cálculo (no medición): primer turno en frío con un 1.5B a ~26–32 tok/s → 
 - [ ] Liberar disco → mover `OLLAMA_MODELS` a `/home` → `ollama pull granite4.1:8b` + test de `tool_calls` (`/api/chat` con `num_ctx` 8192) → mide prefill real.
 - [ ] Prototipo Nivel 1: script ~100 líneas que llame a `/api/chat` con `format` JSON-schema para etiquetar archivos del inventario de backup (medir exactitud con 50–100 archivos etiquetados a mano).
 - [ ] Verificar contra fuente primaria: BFCL oficial, issues de Ollama citados, licencia de Claude Code/Codex CLI.
-- [ ] Recortar las 104 skills de marketing de `~/.agents/skills/` del descubrimiento de Pi/OpenCode (¿por perfil?).
+- [ ] Recortar las 52 skills de marketing de `~/.agents/skills/` del descubrimiento de Pi/OpenCode (¿por perfil?).
 
 **Higiene de la sesión:** servidores falsos de captura en `127.0.0.1:18080` (pids 1012164 y 1014787) siguen vivos; matar por PID exacto (no `pkill -f`). Archivos de prueba en `/tmp/cap/` (tmpfs, se borran al reiniciar).
 

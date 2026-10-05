@@ -351,7 +351,7 @@ DOCUMENTACIÓN PENDIENTE
        systemd, sudo) → `ollama pull granite4.1:8b` → test de `tool_calls`
   [ ]  Medir prompt propio de Pi con `--no-skills --no-extensions`; prefix cache en
        un harness real (2º turno)
-  [ ]  Recortar las 104 skills de marketing del descubrimiento (Pi/OpenCode/Hermes)
+  [ ]  Recortar las 52 skills de marketing del descubrimiento (Pi/OpenCode/Hermes)
   [ ]  Corregir `~/.hermes/config.yaml`: `model.default` = nomic-embed-text (embeddings,
        no chatea). Crear perfiles Hermes `soberano` (local, sin red) y `remoto`
        (ayuda temporal) — diseño en HANDOFF §12
