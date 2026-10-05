@@ -123,6 +123,16 @@ Timeout sistemático `litellm.Timeout: 600s` aún cuando `ollama run` directo re
 
 ---
 
+## Hito 2026-10-04 — re-medición de velocidad y prefix cache (primera sesión en Hermes)
+
+- **Corrección:** el prompt-eval de 8.6 tok/s del 06-09 estaba contaminado por un runner colgado. Medido en frío: qwen2.5-coder:1.5b ≈ 26–32 tok/s de prefill y 10–13 tok/s de generación; deepseek-coder:6.7b ≈ 7 tok/s y 1.5 tok/s.
+- **Prefix cache de Ollama funciona:** prefijo de 5148 tok → 196 s la primera vez, 0.5–0.7 s después. Hace viable un agente local *si* el primer turno (10–17 min con Hermes/OpenCode) se paga una vez y el prefijo no cambia.
+- **Cuello de botella = tamaño del prompt del harness**, no el modelo: Hermes ~18–23k tok, OpenCode ~30k, Pi ~16.7k (con 104 skills descubiertas). Recortar skills es la palanca de menor costo.
+- **Disco:** `/` con 7.6 GB libres; modelos nuevos esperan a liberar espacio y mover `OLLAMA_MODELS` a `/home`.
+- **Rumbo híbrido confirmado:** remoto = orquestador; local = worker con salidas estructuradas (`format` JSON-schema) y cola asíncrona. Detalle, fuentes y pendientes: `HANDOFF_LLM_agentico_local.md` §12.
+
+---
+
 ## Bitácora futura
 
 > Añadir entradas con formato `## Hito YYYY-MM-DD — título corto` cada vez que pase algo importante: nuevo modelo, problema resuelto, decisión de arquitectura, hito de uso real.

@@ -342,6 +342,57 @@ OLLAMA_NUM_THREAD=8
 
 ---
 
+## 12 · Actualización 2026-10-04 — primera sesión en Hermes: re-medición, prefix cache, investigación delegada
+
+**Corrige §11.** Las cifras de velocidad del 2026-09-06 (prompt-eval ~8.6 tok/s, generación ~4.2 tok/s) se tomaron con el runner colgado al 347 % de CPU: **contaminadas**. Re-medición en frío 2026-10-04 (Ollama `/api/generate`, CPU 100 %, una sola corrida por fila; la primera se solapó con subagentes, la del 6.7b no):
+
+| Modelo | num_ctx | Prompt | Prompt-eval | Generación |
+|---|---|---|---|---|
+| qwen2.5-coder:1.5b | 8192 | 2135 tok | 31.9 tok/s (67 s) | 12.7 tok/s |
+| qwen2.5-coder:1.5b | 16384 | 5621 tok | 26.5 tok/s (212 s) | 10.5 tok/s |
+| deepseek-coder:6.7b | 8192 | 2678 tok | 7.0 tok/s (381 s) | 1.5 tok/s |
+
+El prefill cae al crecer el contexto y al crecer el modelo (inferencia: un denso de 8B ≈ 6 tok/s; no medido).
+
+**Prefix cache de Ollama: FUNCIONA** (qwen2.5-coder:1.5b, `/api/chat`, num_ctx 8192, system prompt fijo de 5148 tok): 1ª petición 196 s → 2ª (mismo prefijo, otro mensaje) **0.5 s** → 3ª idéntica **0.7 s**. Una corrida, un modelo. Implicación: el costo grande del agente es el **primer turno**; los siguientes son viables *si el prefijo no cambia*. Sin medir en Hermes/OpenCode reales (OpenCode tendría elementos dinámicos en el prompt según un comentario de Reddit, no verificado).
+
+**Tamaño real del prompt por petición** (medido capturando la petición con un servidor falso OpenAI-compatible; ~tokens = chars/3.5, estimación):
+
+| Harness | tools | Prompt+tools | Nota |
+|---|---|---|---|
+| Hermes v0.21.0 | 19 | ~18–23k tok | del `request_dump` y de `agent.log` (in=17123 / 22774) |
+| OpenCode 1.18.34 | 10 | ~29.8k tok | system 83 k chars (+ 104 skills en `~/.agents/skills/`) |
+| Pi 1.0.2 (MIT) | 4 | ~16.7k tok | **con** las 104 skills descubiertas (52 k de 55 k chars del system son skills). Prompt propio sin skills: NO medido (comando de prueba denegado). El "<1000 tokens" de un blog es incompatible con lo medido hasta ahora |
+
+Cálculo (no medición): primer turno en frío con un 1.5B a ~26–32 tok/s → Hermes ~10–12 min, OpenCode ~15–17 min. Con un 8B denso, ×4–5. **En esta CPU la elección del harness y el recorte de skills pesan más que el modelo.** Las 104 skills de marketing (`~/.agents/skills/`, `~/.hermes/skills/`) inflan el prompt de TODAS las herramientas.
+
+**Investigación delegada (fuentes secundarias, SIN verificar en primario; verificar antes de decidir):**
+- **Modelos con tool-calling nativo** (informe A, 04-oct-2026): `gpt-oss:20b` (MoE 3.6B activos, 14 GB, Apache-2.0; bug abierto ollama#17638 HTTP 500 al parsear tool_calls), `granite4.1:8b` (denso, 5.3 GB, Apache-2.0, BFCL v3 68 % autorreportado IBM), `qwen3:30b` (19 GB, Apache-2.0; casi llena el disco). Nadie reporta benchmark en i7-8665U. Benchmarks agregadores (vectorwire, phaseo) ≠ leaderboard oficial de Berkeley.
+- **Ollama:** `num_ctx` por defecto = 4096 en CPU-only (esquema por VRAM, docs.ollama.com/context-length); trunca el prefijo en silencio. `/v1` ignora `num_ctx` → fijarlo con Modelfile (`PARAMETER num_ctx`), `OLLAMA_CONTEXT_LENGTH` (systemd) o `/api/chat` `options`; verificar con `ollama ps` (columna CONTEXT). API Anthropic compatible desde Ollama v0.14 (sin `cache_control`); `ollama launch` desde v0.15.
+- **Harnesses:** repo autoritativo de OpenCode = `anomalyco/opencode` (MIT; `sst/opencode` redirige). Hermes documenta ≥64k de contexto mínimo (descarta local-en-CPU con prompt completo). Pi `earendil-works/pi` MIT, repo oficial, `--no-skills/--tools/--no-extensions`, soporta `models.json` con Ollama, `PI_OFFLINE=1`, `PI_TELEMETRY=0` (verificado leyendo sus docs); su telemetría de instalación está ON por defecto. Crush = FSL-1.1-MIT (no OSI). **Ninguna opción evaluada es copyleft (GPL/AGPL)**: todas MIT/Apache/FSL.
+- **Arquitectura híbrida (informe C):** agente remoto decide, modelo local trabaja de worker vía cola **asíncrona** (llamadas síncronas bloquean minutos). Salida estructurada con `format` JSON-schema de Ollama + validación Pydantic (un paper, 14 tareas sintéticas, modelos 0.6–4B: validez de esquema → 100 %; NO arregla fallos semánticos ni da tool-calling agéntico multi-paso). Tareas viables con 1.5–8B sin tool-calling: clasificar/etiquetar con enum cerrado, metadatos, embeddings (`nomic-embed-text`) para duplicados semánticos, triage de líneas anómalas de logs tras `grep`; PII: regex primero, LLM solo dudosos. ik_llama.cpp (MIT) promete mejor prefill en AVX2 (benchmark de otro CPU; probar con `llama-bench`).
+
+**Bloqueador de disco [!]:** `/` tiene 7.6 GB libres (84 % usado; el §5 decía 21 GB); `/var/lib/ollama` = 4.8 GB en `/`; `/home` tiene 63 GB libres. Ningún candidato (granite 5.3 GB, gpt-oss 14 GB) cabe cómodo en `/`. Plan: mover `OLLAMA_MODELS` a `/home` (drop-in systemd + sudo) **después** de liberar espacio — decisión del usuario 2026-10-04: se retoma al terminar sus sesiones paralelas.
+
+**Estado de Hermes (2026-10-04):** `~/.hermes/config.yaml` tiene `model.default: nomic-embed-text` con provider `ollama-launch` (127.0.0.1:11434): **es un modelo de embeddings, no chatea** → hay que corregirlo al crear el perfil local. `~/.hermes/profiles/` no existe aún. Telemetría de Hermes apagada.
+
+**Diseño de perfiles propuesto (aún NO creados):**
+- `soberano` — modelo local (Ollama), `--no-skills`/solo skills propias de mi-criterio, toolsets mínimos (terminal, file; sin web, browser, computer_use, image_gen), sin red. Principio rector: privado, offline, auditable.
+- `remoto` — "ayuda temporal": modelo remoto (DeepSeek V4 / Claude), toolsets amplios, uso explícito y puntual.
+- Creación sugerida: `hermes profile create soberano --no-skills --description "..."` y `hermes profile create remoto --clone`.
+
+**Pendientes derivados (orden sugerido):**
+- [ ] Medir el prompt propio de Pi con `--no-skills --no-extensions` (servidor falso, sin red).
+- [ ] Medir prefix cache dentro de un harness real (2º turno de Hermes/OpenCode contra Ollama): ¿el prefijo es estable?
+- [ ] Liberar disco → mover `OLLAMA_MODELS` a `/home` → `ollama pull granite4.1:8b` + test de `tool_calls` (`/api/chat` con `num_ctx` 8192) → mide prefill real.
+- [ ] Prototipo Nivel 1: script ~100 líneas que llame a `/api/chat` con `format` JSON-schema para etiquetar archivos del inventario de backup (medir exactitud con 50–100 archivos etiquetados a mano).
+- [ ] Verificar contra fuente primaria: BFCL oficial, issues de Ollama citados, licencia de Claude Code/Codex CLI.
+- [ ] Recortar las 104 skills de marketing de `~/.agents/skills/` del descubrimiento de Pi/OpenCode (¿por perfil?).
+
+**Higiene de la sesión:** servidores falsos de captura en `127.0.0.1:18080` (pids 1012164 y 1014787) siguen vivos; matar por PID exacto (no `pkill -f`). Archivos de prueba en `/tmp/cap/` (tmpfs, se borran al reiniciar).
+
+---
+
 ## Próximo hito a registrar
 
 Añadir a `stack_ia_local_veredicto.md` una entrada `## Hito YYYY-MM-DD — título corto` en cuanto la Fase 3 (validación de tool-use en OpenCode) dé resultado — pase o falle. El fallo también es información.

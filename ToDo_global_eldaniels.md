@@ -340,6 +340,28 @@ DOCUMENTACIÓN PENDIENTE
        antes de tratar el sistema como "sin sesgo" — deuda P5 identificada
 
 
+  SOBERANÍA IA LOCAL — SEGUIMIENTO (04-10-26, primera sesión Hermes)
+  ─────────────────────────────────────────────────────────────────
+  Detalle y fuentes: proyectos/P2/HANDOFF_LLM_agentico_local.md §12
+  [x]  Re-medir velocidad Ollama en frío (el 8.6 tok/s del 06-09 estaba contaminado)
+       y probar prefix cache (196 s → 0.5 s con el mismo prefijo)
+  [x]  Medir tamaño del prompt de Hermes (~18–23k), OpenCode (~30k), Pi (~16.7k con skills)
+  [x]  Investigación delegada: modelos con tool-calling, harnesses, arquitectura híbrida
+  [ ]  Liberar disco (`/` 7.6 GB libres) → mover `OLLAMA_MODELS` a /home (drop-in
+       systemd, sudo) → `ollama pull granite4.1:8b` → test de `tool_calls`
+  [ ]  Medir prompt propio de Pi con `--no-skills --no-extensions`; prefix cache en
+       un harness real (2º turno)
+  [ ]  Recortar las 104 skills de marketing del descubrimiento (Pi/OpenCode/Hermes)
+  [ ]  Corregir `~/.hermes/config.yaml`: `model.default` = nomic-embed-text (embeddings,
+       no chatea). Crear perfiles Hermes `soberano` (local, sin red) y `remoto`
+       (ayuda temporal) — diseño en HANDOFF §12
+  [ ]  Prototipo Nivel 1: etiquetado de archivos del inventario de backup con
+       `format` JSON-schema (cola asíncrona), medir exactitud
+  [ ]  Verificar con fuentes primarias lo citado por los subagentes (BFCL oficial,
+       issues de Ollama, licencias de Claude Code/Codex)
+  [ ]  Documentar en principios: ninguna herramienta de agente evaluada es copyleft
+       (todas MIT/Apache/FSL); criterio vigente = open source + local + sin telemetría
+
   OPENCODE — PERSONALIZACIÓN Y CONSOLIDACIÓN (10-09-26)
   ─────────────────────────────────────────────────────────────────
   [x]  Keybinds personalizados (`tui.json`): `ctrl+x s/m/v/a/p`, `ctrl+t`
@@ -411,14 +433,22 @@ DOCUMENTACIÓN PENDIENTE
   [x]  UPower: PercentageCritical 5→15, PercentageAction 2→10 (auto-poweroff en uso activo)
   [x]  `sudo systemctl restart upower` ejecutado 16-09-26 21:27:53 (daemon recargó 20/15/10)
   [x]  tlp + tlp-rdw removidos (`pacman -Rns`; conflicto con power-profiles-daemon resuelto)
-  [ ]  BIOS (físico): Primary Battery Charge Config → Custom 50/80 (perdido en el reset CMOS,
-       quedó en Adaptive cargando al tope) + confirmar Storage=AHCI + corregir fecha/hora
-  [ ]  Medir drenaje en s2idle: muestra de 2h desde ≥80%, tapa cerrada, desenchufada
-       (NO 8h corridas — riesgo de repetir el incidente del 15-sep si la pila CMOS ya falló)
-  [ ]  Con el dato de drenaje: decidir drop-in `logind` `HandleLidSwitch=poweroff`
-       (+ `ExternalPower=suspend`, `Docked=ignore`) — único mecanismo con garantía 100%
+  [x]  BIOS (físico): Custom 50/80 + Storage=AHCI + fecha/hora — verificado 27-09 contra el sistema
+       (sysfs start=50/end=80 y batería detenida en 80%; `lspci` SATA [AHCI Mode]; RTC/NTP OK)
+  [x]  Drenaje s2idle medido 27-09: 38→35 % en 2 h 21 min = 0.60 W ≈ 1.3 %/h ≈ 10 % en 8 h
+  [~]  Tapa: implementar suspend → hibernate tras 1 h (systemd 262): swapfile 16 G + `resume=` +
+       test real de hibernación + drop-in logind `HandleLidSwitch=suspend-then-hibernate` +
+       `HibernateDelaySec=1h` + UPower `CriticalPowerAction=Hibernate` (tras test OK)
   [ ]  Hardware: limpieza + pasta térmica (98°C con 45s de carga trivial, margen 2°C real)
-  [ ]  Hardware: revisar/reemplazar pila de moneda CMOS (causa raíz del reset del 15-sep)
+  [ ]  Hardware: revisar/reemplazar pila de moneda CMOS **CR-2032** (causa raíz del reset del 15-sep)
+
+
+  USB / ALMACENAMIENTO EXTERNO — DataTraveler (28-09-26)
+  ─────────────────────────────────────────────────────────────────
+  [x]  Limpiar 2 montajes stale en /mnt/usb (sda1/sdb1 muertos) — `sudo umount -l /mnt/usb` ×2
+  [x]  Formateo NTFS label `RESPALDO-USB` con gnome-disks (MBR; GPL-2.0-or-later)
+  [x]  Prueba escritura/lectura 2 GB: sha256 OK tras remount, sin errores de kernel (~10 MB/s)
+  [ ]  Decidir si se mantiene como staging de respaldos o se re-graba ISO booteable cuando haga falta
 
 
   TME GLASS AMERICAS — SYNC + PERÍMETRO DE DATOS (25-09-26)
