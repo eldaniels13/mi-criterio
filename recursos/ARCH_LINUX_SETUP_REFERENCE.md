@@ -34,7 +34,7 @@
 |--------|---------|
 | ATH-M50X | Primary headphones (monitoring, professional audio) |
 | Bose Companion 3 Series II | Secondary speaker (ambient) — USB-A via UGREEN hub |
-| Rapoo MT760L | Wireless mouse |
+| Rapoo MT760L | Wireless mouse (Li-ion 800 mAh, charges via USB-C; usable wired while charging) |
 
 ### Audio Troubleshooting: Bose Companion USB — Silence After Pause (FIXED 2026-06-20)
 

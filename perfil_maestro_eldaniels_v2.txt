@@ -106,8 +106,10 @@
   Red IPv6 deshabilitada
   Monitores        2× Yodoit 15.6" FHD IPS (USB-C / HDMI)
   Hub              UGREEN Revodok Pro 210 (10-in-1 · Dual HDMI · PD 3.0 100W)
+  Cargador laptop  Original Dell: salida 65W · 19.5V · 3.34A · entrada 100-240V 1.6A 50-60Hz
+                   (meta: reemplazar por un solo cargador USB-C PD para laptop + phone + mouse)
   Audio            ATH-M50X  ·  Bose Companion 3 Series II
-  Mouse            Rapoo MT760L
+  Mouse            Rapoo MT760L (inalámbrico · Li-ion 800 mAh · carga USB-C ~3 h · usable con cable mientras carga)
   Phone            Cubot KingKong 8 (USB-C · 10,600 mAh · sin eSIM)
   Compras          Amazon MX · Mercado Libre · Digital Life · [...]
   Criterio compra  BBB: máx funcionalidad técnica / costo · [...]
