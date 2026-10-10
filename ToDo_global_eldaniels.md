@@ -2,14 +2,15 @@
   TODO GLOBAL UNIFICADO — eldaniels · 2026-03-27
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
-  Actualizado: 2026-10-04 — cola multi-sesión + recuperación backupFRIDA
-           + limpieza de sesiones vacías de Claude Code (script y doc listos)
+  Actualizado: 2026-10-10 — recuperación backupFRIDA: INTENTO FINAL EJECUTADO
+           (ZIP listo en tenochtitlan; en espera de verificación de Frida)
+           (previo 2026-10-04 — cola multi-sesión + limpieza sesiones vacías Claude Code)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
   COLA MULTI-SESIÓN (04-10-26) — orden sugerido
   ─────────────────────────────────────────────────────────────────
-  [~]  1. Recuperación backupFRIDA — PAUSADA, reanudable (detalle abajo)
+  [~]  1. Recuperación backupFRIDA — INTENTO FINAL EJECUTADO; espera verificación de Frida (detalle abajo)
   [ ]  2. Liberar espacio en fibonacci (tras cerrar la recuperación)
   [ ]  3. Cerrar endurecimiento de energía de fibonacci (otra sesión · ver
         "ENERGÍA / ENCENDIDO — fibonacci": tapa suspend→hibernate, BIOS, etc.)
@@ -22,41 +23,41 @@
         IA LOCAL — SEGUIMIENTO": OLLAMA_MODELS, granite4.1:8b, etc.)
 
 
-  RECUPERACIÓN backupFRIDA — PAUSADA (04-10-26)
+  RECUPERACIÓN backupFRIDA — INTENTO FINAL EJECUTADO (10-10-26)
   ─────────────────────────────────────────────────────────────────
-  PhotoRec detenido con sesión guardada → se reanuda en el punto exacto.
-  · Checkpoint: ~/backupFRIDA-recuperacion/checkpoint/ (photorec.ses + .log)
-    y copia viva en ~/photorec.ses (+ ~/photorec.ses.bak) — NO BORRAR.
-  · Offset guardado: 85,942,272 sectores (~44 GB de 453 GB de vg0-lv_home).
-  · Recuperados: 19,754 archivos en /var/tmp/recuperacion/recup.*
-  · Scripts: ~/backupFRIDA-recuperacion/{pausar,offload_usb,reanudar,script_frida}.sh
+  Escaneos completados:
+  · /home (vg0-lv_home): reanudado desde offset 191,119,288 y corrido hasta el
+    final de la pasada (log llegó al sector 886,398,975; Elapsed 4h34m).
+    Salida: tenochtitlan …/backupFRIDA_trabajo/home-final (441,060 archivos; un
+    "podador" deja solo docs + zip + txt≤1MB y borra el resto).
+  · Kingston DataTraveler (/dev/sdb): 20,827 archivos → ningún documento de
+    Frida (corpus de tercero). DESCATALOGADA.
+  · Cruce estricto (dedupe por sha256/md5 + fragmento de nombre + contenido):
+    6 documentos de Frida CONFIRMADOS + 1 posible (van en el ZIP).
 
-  REANUDAR (desde ~):
-    sudo photorec /log /d <DESTINO> /dev/mapper/vg0-lv_home
-    → Proceed → "Continue previous session? (Y/N)" → Y
-    (<DESTINO> en USB externa, p.ej. /run/media/eldaniels/USB/recuperacion/recup2)
+  ENTREGABLE
+  · /run/media/eldaniels/tenochtitlan/backupFRIDA_recup.zip
+    (copia aux: /var/tmp/recup-meta/final/backupFRIDA_recup.zip)
+  · 47 entradas · 8.19 MB · sha256
+    91c857da79c9721467fb0d8bb4655962fa4980fc5136ebf658ecb1827c5592bb
+  · Nombres byte-exactos (acentos NFC) del listado de Frida.
+  · Nuevos confirmados: Hoja membretada Oficio…Formal Azul (Author Frida Capote),
+    LAS ÁREAS FUNCIONALES DE LAS EMPRESAS, PASEADORA DE PERROS,
+    English proyecto .pdf, LOS SOFISTAS.pdf, PRESENTACIÓN DE LA MATERIA DE
+    HISTORIA DE ESPAÑA..pdf; posible: Proyecto final.pdf (_POR_CONFIRMAR).
 
-  PAUSAR DE NUEVO:
-    Ctrl+C en PhotoRec → Enter en [Quit]
-    bash ~/backupFRIDA-recuperacion/pausar.sh
-    cp -p ~/photorec.ses ~/photorec.ses.bak
-    Si algo falla:
-      sudo cp -p ~/backupFRIDA-recuperacion/checkpoint/photorec.ses ~/photorec.ses
-
-  LIBERAR LOCAL (USB):
-    bash ~/backupFRIDA-recuperacion/offload_usb.sh <USB>   # rsync -aH
-    verificar du → sudo rm -rf /var/tmp/recuperacion /var/tmp/revision
+  HERRAMIENTAS AUXILIARES → /var/tmp/recup-meta/final/
+    reanudar_home.sh · podar.sh · pipeline_final.py · build_final.py ·
+    contrastar.py · report_home.tsv · contraste_fragmentos.tsv · run_*.log
+    (checkpoint preservado en …/home-run/photorec.ses y pausa_20261007_*)
 
   PENDIENTES DE LA RECUPERACIÓN:
-  [ ] Esperar la lista .md de la laptop de Frida (script_frida.sh) y cruzar
-      nombre+tamaño contra lo recuperado (desde la copia en USB)
-  [ ] Revisar antes de purgar:
-      · /var/tmp/revision/fotos/ (218 candidatas) + galeria_frida
-      · /var/tmp/revision/_revisar_manual/ (fotos_similares, cache_*,
-        versiones_viejas) + galeria_dup / galeria_cache_*
-      · /var/tmp/revision/{docs,audio,video,backupFRIDA_recuperados}
-  [ ] Empaquetar backupFRIDA final + devolver documentos de forma segura
-  [ ] Purga final y liberación total de espacio en fibonacci
+  [ ] Verificación de Frida: cuando envíe su listado v4, confirmar los 6 fills
+      por md5/sha256 y re-cruzar lo que siga faltando.
+  [ ] Tras confirmación: limpiar tenochtitlan/backupFRIDA_trabajo/ (dejar SOLO
+      el ZIP). NO tocar el contenido original de la unidad (backup_critico.vc,
+      backupGABY/, scripts_rojita/, VeraCrypt_Linux_Montaje.txt).
+  [ ] Cerrar el ítem y liberar espacio (enlaza con #2 de la cola).
 
 
   CARRERA / TRACK ENERGÍA NACIONAL (May 2026 — voz ChatGPT)
