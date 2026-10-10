@@ -335,11 +335,14 @@ El kernel se actualizó `6.19.11-arch1-1` → `6.19.12-arch1-1` sin reiniciar. L
 | Micro SD 128 GB | slot lateral del Dell | desconocido | pendiente detectar formato; aparecería como `/dev/mmcblk0` |
 
 - **safe-eject en vivo:** ✅ confirmado por eldaniels (usa Super+Shift+E habitualmente) — cierra el pendiente previo.
-- **safe-mount (2026-10-10):** simétrico de safe-eject — `~/.local/bin/safe-mount` monta USB por
-  etiqueta vía `udisksctl` (sin sudo, nunca formatea); con varios USB conectados los lista. Atajo de
-  shell `mount <etiqueta>` (función zsh en `.zshrc` que delega en safe-mount; cualquier otro uso de
-  `mount` va al binario real; la tabla de montajes es `findmnt`). Contexto: COSMIC monta on-demand al
-  usar el explorador; esto cubre el flujo CLI sin añadir daemons.
+- **safe-mount (2026-10-10):** simétrico de safe-eject — `~/.local/bin/safe-mount` monta USB vía
+  `udisksctl` (sin sudo, nunca formatea). Coincidencia flexible: etiqueta, dispositivo (`sdb1`) o
+  subcadena (`resp`, `tme`); con varios/ambiguo abre **picker fuzzel si hay TTY**, si no lista
+  compacta. Atajo de shell `mount <…>` (función zsh en `.zshrc` que delega en safe-mount; cualquier
+  otro uso de `mount` va al binario real; la tabla de montajes es `findmnt`) + **completado Tab**
+  (`~/.zsh/completions/_safe-mount`). **Notificación minimalista**: solo al montar con éxito (sin
+  spam de "ya montado" ni de errores). Contexto: COSMIC monta on-demand al usar el explorador; esto
+  cubre el flujo CLI sin añadir daemons.
 - **GUI de discos:** `gnome-disk-utility` (`gnome-disks`, GPL-2.0-or-later, instalada 2026-09-27) es la
   herramienta elegida para gestionar/particionar/formatear unidades externas; backend `udisks2`.
   También sirve para "Restaurar imagen de disco" (hacer USB booteable) cuando haga falta.

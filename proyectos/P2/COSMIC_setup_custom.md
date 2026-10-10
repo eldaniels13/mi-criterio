@@ -44,7 +44,7 @@ indentación 4-espacios y coma final en cada entrada.
 | `screenshot-clip` | Región interactiva, respeta destino real (Pictures/Clipboard/Documents→picker nativo). Detalle §9.5 — 2026-08-29 |
 | `portal-save-file` | Invoca `SaveFile` de `org.freedesktop.portal.FileChooser` vía D-Bus (mismo diálogo que `Win+H`). Usado por `screenshot-clip` — 2026-08-29 |
 | `safe-eject` | Desmonta USB, detecta y desmonta volúmenes VeraCrypt antes de power-off, picker fuzzel |
-| `safe-mount` | Monta USB por etiqueta vía udisks2 (sin sudo, nunca formatea); con varios USB conectados los lista. Simétrico de `safe-eject`; atajo de shell `mount <etiqueta>` (función zsh que delega; el resto va al `mount` real) — 2026-10-10 |
+| `safe-mount` | Monta USB por **etiqueta o dispositivo** vía udisks2 (sin sudo, nunca formatea). Coincidencia flexible (exacta > dispositivo `sdb1` > subcadena `resp`/`tme`); varios/ambiguo → **picker fuzzel si hay TTY**, si no lista compacta. Simétrico de `safe-eject`; atajo de shell `mount <…>` (función zsh que delega; el resto va al `mount` real) + **completado Tab** de USBs. **Notificación minimalista solo al montar** — 2026-10-10 |
 | `refresh-system` / `refresh-system-key` | Refresh seguro, dos tiers (§9.4). NO toca cosmic-comp/i915/Firefox/Spotify/Thunderbird/swap; `-key` abre cosmic-term visible — 2026-08-28 |
 | `blue-light-toggle` | Toggle gammastep, estado en `$XDG_RUNTIME_DIR` (reset en reboot) |
 | `battery-warn` | Notificación crítica batería ≤5% descargando, loop 60s, un solo aviso por evento |
@@ -990,7 +990,7 @@ Dentro del TUI: `/model` (modelo, thinking, effort), `/plan`, `/resume`, `/fork`
 | `secaudit` | Auditoría local de seguridad/integridad, sin root (`--full` añade los lentos) | §13.4 |
 | `respaldar-fibonacci` | Respaldo cifrado + verificación de hashes (`--ejecutar`, `--verificar`) | — |
 | `safe-eject` | Desmonta USB / VeraCrypt antes de power-off (picker fuzzel) | §2 |
-| `safe-mount` | Monta USB por etiqueta (sin sudo; varios USB → lista); atajo `mount <etiqueta>` | §2 |
+| `safe-mount` | Monta USB (etiqueta/dispositivo/subcadena; picker si TTY; notifica al montar); atajo `mount` + Tab | §2 |
 | `screenshot-clip` | Captura región → portapapeles | §9.5 |
 | `portal-save-file` | Diálogo `SaveFile` vía D-Bus (usado por `screenshot-clip`) | §9.5 |
 | `clip-history` / `clip-history-del` | Historial de portapapeles (fuzzel sobre `cliphist`) | §6 |
