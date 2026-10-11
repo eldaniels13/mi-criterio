@@ -2,8 +2,9 @@
   TODO GLOBAL UNIFICADO — eldaniels · 2026-03-27
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
-  Actualizado: 2026-10-10 — recuperación backupFRIDA: INTENTO FINAL EJECUTADO
-           (ZIP listo en tenochtitlan; en espera de verificación de Frida)
+  Actualizado: 2026-10-11 — cola #2 cerrada; #3 replanteado: swapfile descartado
+           por contigüidad medida, blocker logind, hallazgo S3 deep, plan mínimo
+           (previo 2026-10-10 — backupFRIDA: intento final ejecutado, en espera de Frida)
            (previo 2026-10-04 — cola multi-sesión + limpieza sesiones vacías Claude Code)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -11,11 +12,15 @@
   COLA MULTI-SESIÓN (04-10-26) — orden sugerido
   ─────────────────────────────────────────────────────────────────
   [~]  1. Recuperación backupFRIDA — INTENTO FINAL EJECUTADO; espera verificación de Frida (detalle abajo)
-  [ ]  2. Liberar espacio en fibonacci (tras cerrar la recuperación)
+  [x]  2. Liberar espacio en fibonacci — HECHO 10/11-10-26: /home 85 → 38 %; cachés,
+        ISO y restos Copilot fuera; uv 10 G se conserva (lock de claude-mem). Su fin
+        original (habilitar swapfile) quedó sin objeto — swapfile descartado (ver #3)
   [ ]  3. Cerrar endurecimiento de energía de fibonacci (otra sesión · ver
         "ENERGÍA / ENCENDIDO — fibonacci": tapa suspend→hibernate, BIOS, etc.)
-        → PAUSADA 04-10-26 · handoff inbox/04-10-26_handoff_energia-fibonacci.md
-          (swapfile 10 extents, `Max free extent` 1.97 GiB → reanudar tras #2)
+        → REPLANTEADO 11-10-26 · handoff inbox/11-10-26_handoff_energia-fibonacci.md
+          (swapfile MUERTO por contigüidad medida en ambos FS; blocker logind
+          ProtectHome; hallazgo S3 deep; plan mínimo: test S3 + hibernate al
+          lv_swap 4 G ANTES de decidir shrink)
   [~]  4. Limpieza de sesiones vacías en Claude Code
         → script+doc listos; falta correr --ejecutar (ver sección "LIMPIEZA
           SESIONES VACÍAS — CLAUDE CODE")
@@ -83,6 +88,20 @@
       con skill registrada, inutilizable sin Chromium. Evaluar
       Playwright/BiDi, Selenium, o aceptar Chromium solo para
       automatización. Ver hallazgos: proyectos/P2/browser_use_firefox_findings.md)
+  [ ] REFERENCE — "Jev": gatekeeper de modelo barato para acciones riesgosas
+      (10-10-26, visto en video/guía de redes; Jev NO existe en el setup:
+      0 hits en ~/.claude, settings, agents, skills, plugins)
+      · Idea: modelo barato y rápido (Haiku 5.5 Flash V4.1 y más por
+        investigar) NO escribe código ni decide diseño; solo clasifica
+        riesgo/complejidad y decide seguir/frenar/reintentar.
+      · Filtro previo: todo comando que borre, sobrescriba o modifique fuera del
+        proyecto pasa por el gatekeeper; riesgo > 0.5 → parar y pedir
+        confirmación humana; bajo riesgo → continuar sin preguntar.
+      · Pendiente decidir: (a) solo referencia, (b) hook PreToolUse que llame al
+        modelo barato (enforcement real del harness, preferido), (c) subagente
+        en .claude/agents/. NO pegar el snippet en CLAUDE.md tal cual (apunta a
+        una herramienta inexistente). Solapa con memorias de confirmación
+        (git, sensitive info, AUR).
 
 
   SPOTIFY → SOBERANÍA DE DATOS MUSICALES  (P2 × P4 · multi-sesión)
@@ -557,14 +576,18 @@ DOCUMENTACIÓN PENDIENTE
   [x]  BIOS (físico): Custom 50/80 + Storage=AHCI + fecha/hora — verificado 27-09 contra el sistema
        (sysfs start=50/end=80 y batería detenida en 80%; `lspci` SATA [AHCI Mode]; RTC/NTP OK)
   [x]  Drenaje s2idle medido 27-09: 38→35 % en 2 h 21 min = 0.60 W ≈ 1.3 %/h ≈ 10 % en 8 h
-  [~]  Tapa: implementar suspend → hibernate tras 1 h (systemd 262): swapfile 16 G + `resume=` +
-       test real de hibernación + drop-in logind `HandleLidSwitch=suspend-then-hibernate` +
-       `HibernateDelaySec=1h` + UPower `CriticalPowerAction=Hibernate` (tras test OK)
-       · ❄️ Pausado 04-10-26: swapfile /home = **10 extents**; `e2freefrag` lv_home `Max free
-         extent` = 1.97 GiB → contigüidad imposible en el layout actual; VG **100 % asignado**
-         (LV dedicado → encoger /home offline). Sin `resume=` ni reboot. Reanudar tras #2:
-         `sudo e2freefrag /dev/mapper/vg0-lv_home`. Detalle:
-         inbox/04-10-26_handoff_energia-fibonacci.md
+  [~]  Tapa: implementar suspend → hibernate (systemd 262) — plan REPLANTEADO 11-10-26:
+       · Swapfile **descartado con datos**: `e2freefrag` 11-10-26 → lv_home `Max. free extent`
+         1.97 GiB (63 % libre, pero 81 % en extents de 1–2 G); lv_root 578 MiB. La limpieza de
+         172 G no movió el máximo → `dd/fallocate/e4defrag` sin objeto.
+       · Blocker: logind `ProtectHome=yes` veta hibernate con swapfile bajo /home
+         ("No such file or directory"; upstream #15354 sin fix; fallback de tapa silencioso).
+       · Hallazgo: **S3 `deep` disponible** (`mem_sleep=[s2idle] deep`); `CanHibernate=na`
+         hoy (image_size 12.42 G > swap 4 G).
+       · Plan mínimo: (1) probar S3 deep y medir drenaje; (2) test hibernate al `lv_swap`
+         4 G (bajar image_size + `resume=UUID=edab6744-…`); (3) solo si no alcanza → shrink
+         /home offline → `lv_swap2` 16 G con `resume=UUID`. Detalle:
+         inbox/11-10-26_handoff_energia-fibonacci.md
   [ ]  Hardware: limpieza + pasta térmica (98°C con 45s de carga trivial, margen 2°C real)
   [ ]  Hardware: revisar/reemplazar pila de moneda CMOS **CR-2032** (causa raíz del reset del 15-sep)
 

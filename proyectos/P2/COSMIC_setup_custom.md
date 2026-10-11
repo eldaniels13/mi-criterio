@@ -683,6 +683,8 @@ el 15-sep no se habría evitado solo con el umbral. **Decisión:** suspend → h
 (systemd 262 `suspend-then-hibernate`: el RTC despierta, hiberna y apaga limpio; al volver, sesión
 idéntica). Implementación y test de hibernación: pendientes (se documentan aquí al medirse).
 
+> ⚠️ **Replanteo 2026-10-11 — ver j):** la vía swapfile quedó **muerta por contigüidad medida** (y por un blocker de `logind`); entra en evaluación **S3 `deep`** (`mem_sleep` lo ofrece) + test de hibernación al `lv_swap` de 4 G **antes** de decidir cualquier shrink.
+
 **g) tlp — remover, no deshabilitar. ✓ HECHO 2026-09-16.** `pacman -Rns tlp tlp-rdw` ejecutado;
 `pacman -Q tlp tlp-rdw iw hdparm` → los 4 "not found" (iw/hdparm eran dependencias exclusivas de tlp,
 se fueron con él, no quedan huérfanos). Confirmado `ppd active`. Efecto: runtime PM USB/PCI vuelve a
@@ -715,6 +717,40 @@ observado al cargar ≈24 W). El manual Dell solo especifica adaptadores **barri
 - **BIOS Power management:** Primary Battery Charge Configuration (Adaptive/Standard/ExpressCharge/
   Primarily AC/Custom start-stop), Advanced Battery Charge Configuration (debe estar *disabled* para
   Custom), Peak Shift, Block Sleep, USB Wake Support, Wake on AC.
+
+**j) Replanteo de hibernación — 2026-10-11 (swapfile muerto, logind y S3).**
+
+- **Swapfile: muerto con datos.** Tras liberar ~172 G (limpieza 10-10: log de GitHub Copilot de ~149 G,
+  cachés, ISO), `e2freefrag` volvió a medir **`Max. free extent` = 2 064 256 KB (1.97 GiB) en `lv_home`**
+  — *idéntico* al 04-10 — y **592 352 KB (578 MiB) en `lv_root`**. El histograma lo explica: 63 % libre,
+  pero **81 % de ese espacio vive en 113 extents de 1–2 G**. En ext4, borrar archivos fragmentados no
+  fusiona huecos: la limpieza no puede crear el extent contiguo ≥13 G que exige `swsusp`. Regla práctica:
+  el hueco máximo no lo fija el % libre, sino la historia de asignación. `fallocate`/`dd`/`e4defrag` sin objeto.
+- **Blocker `logind` (verificado contra systemd v262).** `systemd-logind.service` corre con
+  `ProtectHome=yes`: con un swapfile bajo `/home`, `systemctl hibernate` falla con
+  *"Call to Hibernate failed: No such file or directory"* (issue upstream #15354, cerrado en 2020 sin fix).
+  Peor: en `suspend-then-hibernate` disparado por tapa, el fallback es **silencioso** (queda en
+  solo-suspend). El kernel acepta swapfiles contiguos; el veto es del userspace. Workarounds documentados
+  (drop-in `ProtectHome=read-only`; reubicar el archivo fuera de `/home`) quedan como referencia, pero con
+  el swapfile descartado no hacen falta.
+- **Hallazgo S3.** `/sys/power/mem_sleep` = **`[s2idle] deep`** → S3 disponible, nunca probado (el plan
+  anterior asumió s2idle). `CanHibernate` = **`na`** hoy (image_size 12.42 G > swap 4 G). Drenaje s2idle
+  medido: 0.60 W (ver f).
+- **Plan mínimo aprobado** (regla: *"We only add complexity when it resolves a real bottleneck"*).
+  1. **Fase 1:** probar S3 `deep` en vivo (`echo deep | sudo tee /sys/power/mem_sleep`), suspender en
+     batería y medir drenaje vs 0.60 W. Si va bien, persistir (`sleep.conf.d`, `MemorySleepMode=deep`).
+  2. **Fase 2:** test de hibernación al **`lv_swap` de 4 G existente** — bajar `image_size` (~3 G,
+     `tmpfiles.d`), añadir `resume=UUID=edab6744-6fd1-4420-b7dc-946030e22226`, reboot, `systemctl hibernate`
+     (enchufado, trabajo guardado) → el journal da el tamaño real de la imagen. Cero cirugía de disco.
+  3. **Fase 3 (solo si la medición lo exige):** shrink offline de `/home` (422.7 G→390 G, mínimo ~160 G) +
+     `lvcreate -L 16G -n lv_swap2 vg0` + `mkswap` + `resume=UUID=…` (LV dedicado = la forma más portable:
+     el UUID viaja en el volumen, sin offsets frágiles).
+  4. **Política** (tras test): drop-in logind (`HandleLidSwitch=suspend-then-hibernate`), `HibernateDelaySec`
+     (1 h → propuesto 3 h), UPower `CriticalPowerAction=Hibernate`. Con `HibernateDelaySec`, systemd igual
+     hiberna antes si dispara la alarma de batería ACPI (`_BTP`): "whichever comes first" — mejor que el
+     diseño A puro.
+- **Estado:** S3 test y 4G test **no ejecutados** (diseñado ≠ medido). Decisión 4 G vs 16 G abierta.
+  Detalle completo: `inbox/11-10-26_handoff_energia-fibonacci.md`.
 
 ---
 
