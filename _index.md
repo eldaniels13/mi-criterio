@@ -33,6 +33,7 @@ Procesamiento: semanal o con `/process-inbox`.
 | `08-09-26_handoff_respaldo-gaby-runbook.md` | handoff | pendiente (sesión P8×P2: rescate Carta Blanca ✅ + runbook backup + limpieza Gaby; sustituto FreeCell → Aisleriot ✅, stats a validar en dispositivo) |
 | `10-09-26_handoff_opencode-keybinds.md` | handoff | pendiente (sesión P2×P8: keybinds OpenCode ✅ + consolidación data/config en repo ✅; agentes propios pendientes) |
 | `24-09-26_handoff_wifi_telcel_fibonacci.md` | handoff | incidente cerrado (workaround USB-C) · fusión → `proyectos/P2/COSMIC_setup_custom.md` §11.6 |
+| `11-10-26_handoff_energia-fibonacci.md` | handoff | pendiente (sesión P2×P8: swapfile muerto por contigüidad medida, blocker logind ProtectHome, hallazgo S3 deep; plan mínimo: test S3 + hibernate al lv_swap 4 G) |
 
 ---
 
