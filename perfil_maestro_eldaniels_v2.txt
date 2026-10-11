@@ -288,6 +288,17 @@
   · Gestión de proyectos (PMBOK) es conocimiento latente — activar
     cuando aplique a decisiones de carrera o proyectos productivos
   · Motor combustión interna ya está cubierto — no reexplicar
+  · Caveman default: full en repo (mi-criterio/.caveman.json), lite global (~/.config/caveman/)
+  · /caveman-compress crea FILE.original.md como backup al lado del source. Añadir a .gitignore
+    antes de commitear. (Backup es temporal; git es el revert real para archivos versionados.)
+  · Bloques de comandos para la terminal de eldaniels: sin comentarios (# al
+    inicio de línea rompe el paste en zsh — interactive_comments off), ASCII,
+    minimalistas. Todo sudo lo corre él; el agente entrega el bloque y verifica
+    la salida.
+  · We only add complexity when it resolves a real bottleneck — no agregar
+    capas, fases ni configuración nueva antes de validar y medir que el
+    cuello de botella es real (lección 10-10-26: diseño de hibernación
+    completo antes de validar swapfile/logind/S3).
   · [...] en construcción
 
 

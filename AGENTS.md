@@ -40,6 +40,15 @@ index. Update it whenever files move/are added.
   lived elsewhere). "Diseñado" ≠ "medido": never report something working that wasn't run.
   State honestly: half-done = 🟡, not ✅.
 
+## Bloques de terminal (copy-paste)
+
+Los comandos que eldaniels pega en zsh interactivo se entregan como bloque copy-paste: **sin
+comentarios** (`interactive_comments` está off: una línea `# ...` rompe el paste → `zsh: ====
+not found`), solo ASCII, minimalistas (una tarea por bloque) y seguros (verificar antes/después de
+lo destructivo). Los pasos con `sudo` (swapfile, GRUB, hibernación, `systemctl`) los corre siempre
+eldaniels; el agente entrega el bloque y verifica las salidas. Si dice "yo lo corro a mano", no
+ejecutar nada.
+
 ## Session steering (trigger phrases)
 
 When eldaniels opens a session with "retomar", "hagamos pendientes", "qué urge?",
