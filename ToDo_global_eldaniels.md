@@ -104,6 +104,43 @@
         (git, sensitive info, AUR).
 
 
+  BATCH 2 — EXPORT CRUDO v2 + RUMBO PRIVADO (10-10-26 → 14-10-26)  [P2 × P6 × P8]
+  ─────────────────────────────────────────────────────────────────
+  Crudos y pipeline FUERA del repo: ~/Codes/ia.files/ (repo git local sin remoto):
+  sanitizar.py v2 · probar.py · ver.py · validar.py · extraer.md · mapa.md · b2/entradas.txt.
+  Alcance: exports web + history.jsonl.
+  Claude Code/claude-mem/Hermes/OpenCode → Fase 8. Vault recuperado: ia.files/claude-code-vault/
+  (280 .jsonl, sha256 OK; 44 sesiones reales de mi-criterio, el resto observer de claude-mem).
+  [x] cleanupPeriodDays = 36500 en ~/.claude/settings.json
+  [x] v1 (normalizar.py) descartada: perdía thinking/herramientas/adjuntos/ramas/tiempos y
+      sobre-redactaba (timestamps epoch-ms como "tarjetas")
+  [x] sanitizar.py v2: 778 convs + 16 documentos (instrucciones de proyectos, memoria, reflexiones,
+      accesos); auditoría de no-pérdida exit 0 en 6 fuentes; probar.py TODO OK; determinista
+  [x] Re-piloto v2: 3 convs, 39/39 ítems válidos (YAML jerárquico con msg + ts)
+  [x] dominio(): forzado laboral por ruta acotado a `Documents/Chamba/TME_GA` (+ alias histórico
+      `TME Glass Americas`), no a todo `Documents/Chamba/` → `mi-rumbo` no se clasifica laboral
+  [~] FASE A · curar mapa.md (relacional) y re-correr el lote:
+      eldaniels corre `--sugerir`/`--detalle` y decide filas (alias "Daniel"/"danyb",
+      ubicación de login_history, vocabulario laboral) → re-correr `sanitizar.py b2`
+      → exit 0, sin_ts=0, tipo_desconocido=0, manifiesto con sha de mapa/script
+  [ ] FASE B · umbral dominio mixto/laboral (PENDIENTE; provisional laboral≥10 · mixto≥3)
+  [ ] whisper-cpp (repo oficial extra) → transcribir 16 .wav de Gemini a ia.files/transcripciones/
+  [ ] git init de ia.files (bloque para eldaniels) + copia de mapa.md y crudos al vault
+  [ ] chmod 700 ia.files/claude-code-vault (quedó 777 por rsync desde NTFS)
+  [ ] ⏸ P2: extracción masiva Sonnet (oleadas de 5), bloqueada hasta cerrar Fases A y B
+  [ ] Batch 2b: export de ChatGPT (solicitado, nunca llegó) — reintentar / revisar spam
+  [ ] Hueco de datos: 3 convs vacías de claude.ai perdidas ("sesión no disponible") + 19 con
+      cuerpo vacío en el export + campo model vacío (opcional: solicitud ARCO a Anthropic)
+  [ ] DECIDIR: convs con contenido laboral (TME/comisiones/clientes) → excluir del análisis
+  [ ] Separación mi-rumbo (repo privado ~/Documents/Chamba/mi-rumbo/, sin remoto) vs mi-criterio
+      público; purga de historial P6 (filter-repo); categoría RUMBO en auditar_pre_push.sh.
+      Primero analizar batch nuevo, luego separar. Archivos "revisar" (P6_ayuda_futuro,
+      PerfilCVs_Descripciones, inbox/02-05 cv-siemens, 27-04 k2, 23-04 session-compact,
+      10-10 handoff claude-ai-web, recursos/claude-commands/apply+calibrate) → revisión pendiente
+  [ ] Corregir en inbox/10-10-26_handoff_claude-ai-web.md la regla "[confirmado] público no
+      expone búsqueda de empleo" al procesar el inbox (BRIDGE_SYNC.md no existe: fantasma)
+
+
   SPOTIFY → SOBERANÍA DE DATOS MUSICALES  (P2 × P4 · multi-sesión)
   ─────────────────────────────────────────────────────────────────
   Contexto: Spotify es propietario y contradice el principio open source /
