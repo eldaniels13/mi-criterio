@@ -99,7 +99,8 @@ guide: `proyectos/P2/deployment_landing_pages.md`).
 
 ## Git conventions (repo)
 
-- Regla global: el agente nunca corre git; ver `AGENTS.global.md`.
+- Regla global: el agente solo corre git de lectura (`status`, `diff`, `log`); ver
+  `AGENTS.global.md`.
 - Work on `feature/N-*` branches; feature branches get merged into local `main`. `origin/main`
   (public, `git@github.com:eldaniels13/mi-criterio.git`) is pushed deliberately and currently
   lags local `main` by dozens of commits — do not assume local == remote.

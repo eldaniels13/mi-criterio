@@ -47,12 +47,14 @@ mano", no ejecutar nada.
 
 ## Git
 
-- **El agente NUNCA corre comandos git** — ni `add`, `commit`, `push`, `reset`, `log`, `status`
-  ni `diff`. Solo propone el bloque exacto; eldaniels lo corre. Aprobar un plan o decir
-  "execute" no autoriza a correr git.
-- No usar `git add .`; stagear rutas explícitas.
+- **Solo lectura.** El agente puede ejecutar comandos git que no mutan el repo: `status`,
+  `diff`, `log`, `show`, `branch --show-current`, `remote -v`, `rev-parse`, `ls-files`,
+  `grep`, `blame`. Nada que escriba el repo (`add`, `commit`, `push`, `pull`, `fetch`,
+  `reset`, `checkout`, `switch`, `merge`, `rebase`, `stash`, `clean`, `tag`, `gc`, `prune`,
+  `config` sin `--get`/`--list`). Ante duda, no ejecutar.
 - Los commits se sugieren, no se ejecutan. El estilo específico de cada repo vive en su
   `AGENTS.md`.
+- No usar `git add .`; stagear rutas explícitas.
 
 ## Privacidad general
 
