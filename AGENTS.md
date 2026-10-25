@@ -1,7 +1,9 @@
 # AGENTS.md
 
-Guidance for OpenCode sessions in `mi-criterio`. Pairs with `CLAUDE.md` (Claude Code). If this
-file and other docs disagree, trust this file + git log + the disk over prose.
+Canonical repository instructions for all agents in `mi-criterio`. Global rules live in
+`AGENTS.global.md` and are loaded per tool by the generated adapters. `CLAUDE.md` is a mirror
+plus Claude Code specifics. If this file and other docs disagree, trust this file + git log +
+the disk over prose.
 
 ## What this repo is
 
@@ -10,6 +12,19 @@ Work here = editing structured docs and git hygiene. Docs are authored in Spanis
 existing style and language. "El historial de Git es el historial de pensamiento" — eldaniels
 owns and controls the repo; suggest commits for meaningful updates, don't bulk-commit.
 
+## Contexto multi-agente
+
+- Fuentes: `~/.agents/perfil_maestro_privado.md` (privado), `AGENTS.global.md` (global) y
+  `AGENTS.md` (repo).
+- Adaptadores: `~/.claude/CLAUDE.md` y `~/.config/opencode/AGENTS.md` (planos generados;
+  ninguno depende de `@`).
+- Hermes usa `SOUL.md` + `memories/USER.md` + `memories/MEMORY.md` nativos; no se sobrescribe
+  para no romper su ciclo de aprendizaje. Su integración con `AGENTS.global.md` se decide en P5.
+- Generar/verificar: `python3 .claude/scripts/generar_contexto.py` y `--check`.
+- No editar adaptadores a mano; editar fuentes y regenerar.
+- Presupuesto: Claude 11k, OpenCode 8k, Hermes 4k tokens; el generador falla si se excede,
+  duplica o deja artefactos viejos.
+
 ## Layout (3 layers)
 
 1. `inbox/` — unclassified capture. Names: `DD-MM-YY_{handoff|captura}_tema-kebab.md`
@@ -17,12 +32,46 @@ owns and controls the repo; suggest commits for meaningful updates, don't bulk-c
 2. `proyectos/P1–P8/` — canonical, per-lens criterion. One canonical doc per subproject,
    updated in place, **no dates in filenames**. `proyectos/P#/P#_*.txt` lenses are context
    to paste into conversations, not code.
-3. Distilled, top-level: `perfil_maestro_eldaniels_v2.txt` (always-current master context),
-   `proyectos_instrucciones_eldaniels_v2.txt`, `activacion_cruzada_eldaniels_final.txt`,
-   `ToDo_global_eldaniels.md` (states: `[x]` done, `[~]` in progress, `[ ]` pending).
+3. Distilled, top-level: `perfil_maestro_eldaniels_v2.txt` (V2 pública; se redacta después del
+   Batch 2), `proyectos_instrucciones_eldaniels_v2.txt`,
+   `activacion_cruzada_eldaniels_final.txt`, `ToDo_global_eldaniels.md` (states: `[x]` done,
+   `[~]` in progress, `[ ]` pending).
 
 `_index.md` is a navigable map of the above, but **the disk is the source of truth**, not the
 index. Update it whenever files move/are added.
+
+`AGENTS.global.md` es la fuente canónica de las reglas globales. `AGENTS.md` no las repite.
+
+## Roles de documentos
+
+| Archivo | Uso |
+|---|---|
+| `perfil_maestro_eldaniels_v2.txt` | V2 pública, pendiente de redactar después del Batch 2. No editar a ciegas. |
+| `~/.agents/perfil_maestro_privado.md` | V1 privada, completa y local. No va al repo público. |
+| `proyectos_instrucciones_eldaniels_v2.txt` | Cómo usar los lentes P1–P8 juntos. |
+| `proyectos/P*/` | Lente individual para pegar cuando se trabaja un dominio. |
+| `activacion_cruzada_eldaniels_final.txt` | Sintaxis de activación cruzada. |
+| `ToDo_global_eldaniels.md` | Lista maestra: `[x]` hecho, `[~]` en curso, `[ ]` pendiente. |
+| `P8_Backup_Wiki/` | Estrategia de backup e inventario de archivos críticos. |
+| `recursos/` | Guías de referencia guardadas. |
+| `inbox/` | Captura, handoffs y sesiones; `sesiones/` ya no existe. |
+
+## Batch 2 (pendiente)
+
+- Prompt canónico: `inbox/12-10-26_Pompt-Análisis-Batch2-Evolucion.md`.
+- No iniciar hasta que `sanitizar.py b2` reporte `pendientes == 0` y `mapa.md` esté curado.
+- Respetar las paradas P1–P5 del prompt; no crear arquitectura nueva (`_index`, `profile/`,
+  `methodology/`, `patterns/`, `timeline/`, `open-questions.md`, cambios en `P#` o `ToDo`)
+  hasta terminar de parsear el batch.
+- Evidencia `conv_id#turno`; separar modelo de usuario; sin diagnósticos clínicos.
+
+## Interconexiones de lentes
+
+- Finanzas ↔ Geopolítica ↔ Energía (coevolucionan).
+- Programación ↔ Finanzas (Excel compartido).
+- CNC ↔ Ingeniería (física aplicada, materiales).
+- Energía ↔ Filosofía (Solarpunk).
+- Ayuda Futuro ↔ todos (decisiones de carrera con varios lentes).
 
 ## Core workflows
 
@@ -40,15 +89,6 @@ index. Update it whenever files move/are added.
   lived elsewhere). "Diseñado" ≠ "medido": never report something working that wasn't run.
   State honestly: half-done = 🟡, not ✅.
 
-## Bloques de terminal (copy-paste)
-
-Los comandos que eldaniels pega en zsh interactivo se entregan como bloque copy-paste: **sin
-comentarios** (`interactive_comments` está off: una línea `# ...` rompe el paste → `zsh: ====
-not found`), solo ASCII, minimalistas (una tarea por bloque) y seguros (verificar antes/después de
-lo destructivo). Los pasos con `sudo` (swapfile, GRUB, hibernación, `systemctl`) los corre siempre
-eldaniels; el agente entrega el bloque y verifica las salidas. Si dice "yo lo corro a mano", no
-ejecutar nada.
-
 ## Session steering (trigger phrases)
 
 When eldaniels opens a session with "retomar", "hagamos pendientes", "qué urge?",
@@ -57,12 +97,9 @@ When eldaniels opens a session with "retomar", "hagamos pendientes", "qué urge?
 active client projects like YazSaraí landing page (tracker: `recursos/yazsarai_landing_page.md`,
 guide: `proyectos/P2/deployment_landing_pages.md`).
 
-## Git conventions
+## Git conventions (repo)
 
-- **The agent NEVER runs git commands** — not `add`, `commit`, `push`, `reset`, `log`, `status`,
-  `diff`, or any other. It only *proposes* the exact commands; eldaniels runs them himself.
-  Non-negotiable: approving a plan or saying "execute" does **not** authorize running git.
-  (Violated once, 2026-09-16 — hence explicit.)
+- Regla global: el agente nunca corre git; ver `AGENTS.global.md`.
 - Work on `feature/N-*` branches; feature branches get merged into local `main`. `origin/main`
   (public, `git@github.com:eldaniels13/mi-criterio.git`) is pushed deliberately and currently
   lags local `main` by dozens of commits — do not assume local == remote.
@@ -83,6 +120,7 @@ guide: `proyectos/P2/deployment_landing_pages.md`).
   incl. personal data), `.agents/`, `.claude/skills/`, `.hermes/`, `skills/` (raíz),
   `skills-lock.json`, `.claude/settings.local.json`. Skills cross-AI: ver
   `recursos/skills_setup_reference.md`.
+- Privacidad general y perfil privado: ver `AGENTS.global.md`.
 
 ## Graphify subproject (knowledge graph)
 
@@ -105,11 +143,12 @@ guide: `proyectos/P2/deployment_landing_pages.md`).
 
 ## Gotchas
 
-- `CLAUDE.md`, `.claude/CLAUDE.md`, and `README.md` still reference `sesiones/` and
-  `cronograma_intereses.md` — neither exists on disk (`sesiones/` was renamed to `inbox/`;
-  the timeline doc was never created). `_index.md` reflects current reality.
+- `README.md` still references `sesiones/` y `cronograma_intereses.md` — ninguno existe en disco
+  (`sesiones/` se renombró a `inbox/`; el timeline nunca se creó). Se actualiza al cierre.
+- `CLAUDE.md` es espejo de este archivo; `.claude/CLAUDE.md` se consolidó en el root.
 - `perfil_maestro_eldaniels_v2.txt` updates are deliberate: during inbox processing, signal
-  (don't edit) the sections it would touch.
+  (don't edit) the sections it would touch. La V1 privada vive en
+  `~/.agents/perfil_maestro_privado.md`.
 - Core criterion in `proyectos/P#/*.txt` and the repo philosophy are eldaniels' living
   thought — don't rewrite/restructure them; appending new documented, verified experience is
   the normal operation (see `CONTRIBUTING.md` for what can change freely).
