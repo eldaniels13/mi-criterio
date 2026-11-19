@@ -119,11 +119,13 @@
   [x] Re-piloto v2: 3 convs, 39/39 ítems válidos (YAML jerárquico con msg + ts)
   [x] dominio(): forzado laboral por ruta acotado a `Documents/Chamba/TME_GA` (+ alias histórico
       `TME Glass Americas`), no a todo `Documents/Chamba/` → `mi-rumbo` no se clasifica laboral
-  [~] FASE A · curar mapa.md (relacional) y re-correr el lote:
-      eldaniels corre `--sugerir`/`--detalle` y decide filas (alias "Daniel"/"danyb",
-      ubicación de login_history, vocabulario laboral) → re-correr `sanitizar.py b2`
-      → exit 0, sin_ts=0, tipo_desconocido=0, manifiesto con sha de mapa/script
-  [ ] FASE B · umbral dominio mixto/laboral (PENDIENTE; provisional laboral≥10 · mixto≥3)
+  [x] FASE A · mapa.md curado (variantes del nombre, danyb/eldaniels13, TME/Glass, vocabulario
+      laboral) → re-corrido: 778 convs, sin_ts=0, desconocidos=0, faltantes {}, nombre/CP 0 en
+      salida. login_history: city/region null (solo country MX), sin fila nueva.
+  [ ] FASE B · umbral dominio mixto/laboral (PENDIENTE; reparto nuevo 647 personal · 65 mixto ·
+      66 laboral; provisional laboral≥10 · mixto≥3)
+  [ ] DECIDIR: `Daniel` suelto como PROPIO (79 sustituciones) redacta también a homónimos;
+      quitar la fila si se prefiere conservar. `eldaniels` queda CONSERVAR (seudónimo público).
   [ ] whisper-cpp (repo oficial extra) → transcribir 16 .wav de Gemini a ia.files/transcripciones/
   [ ] git init de ia.files (bloque para eldaniels) + copia de mapa.md y crudos al vault
   [ ] chmod 700 ia.files/claude-code-vault (quedó 777 por rsync desde NTFS)
@@ -680,3 +682,42 @@ DOCUMENTACIÓN PENDIENTE
   · LazyVim aparece en 3 fuentes — unificado en una sola entrada
   · "Configurar Git en VM" y "Neovim config" vienen de memorias
     de sesiones anteriores donde quedaron pendientes
+
+"""corregir formato y acomodar respectivamente:
+# TODO global
+
+## 1. Unificar CLI de Python (IA Files)
+- [ ] Un solo punto de entrada con `-h` y `--help`
+- [ ] Help con tres partes: uso de cada comando bien explicado (formato estándar: sintaxis, opciones, ejemplos), descripción general del programa, y presentación visual en terminal (banner o esquema ASCII) que represente el comando unificado
+- [ ] Decidir formato: menú interactivo en CLI vs. programa de terminal dentro del repo
+- [ ] Objetivo: soberanía de la sanitización de archivos privados, conversaciones y exports crudos de proveedores de IA web
+
+## 2. Selector de modelos de OpenCode (Ctrl+X M)
+Objetivo: que el selector muestre, además del nombre, información suficiente para decidir qué modelo usar y por qué. Los datos vienen de fuentes externas y se refrescan por intervalos (caché local), no se curan a mano.
+
+Por modelo:
+- [ ] Descripción corta y para qué sirve
+- [ ] Empresa que lo produce y país de origen
+- [ ] Restricciones
+- [ ] Capacidades (código y generales), en estrellas
+- [ ] Nivel de privacidad en estrellas: si entrena con tus datos, retención, acceso humano
+- [ ] Costo
+- [ ] Popularidad: solicitudes por hora/día/rango de tiempo
+- [ ] Marca y agrupación: incluido en OpenCode Go vs. no
+
+Vista de panorama:
+- [ ] Estado actual del mercado de modelos, actualizado cada cierto tiempo (no tiempo real)
+- [ ] Distinguir cerrados (ChatGPT, Claude) vs. abiertos (DeepSeek, Qwen, etc.)
+
+[!] Factibilidad antes de diseñar:
+- Capacidad y popularidad: hay fuentes públicas (rankings de benchmarks, OpenRouter para uso por modelo)
+- Privacidad en estrellas: no existe como dato estandarizado, hay que derivarla de las políticas de cada proveedor con una regla de puntuación definida por ti
+- Revisar términos de uso y estabilidad de las APIs de terceros
+
+## 3. Sesión pendiente: investigar modificación del selector
+- [ ] Inventario de fuentes de datos (capacidad, popularidad, privacidad, costo) y su viabilidad
+- [ ] Revisar cómo está construido el selector en tu OpenCode local (código fuente, config o plugin)
+- [ ] Ver si se extiende por config/plugin o requiere fork
+- [ ] Definir esquema de metadatos por modelo y frecuencia de actualización
+- [ ] Solo después, diseñar la UI
+"""
