@@ -70,10 +70,14 @@ Criterio consolidado por lente. Solo llega aquí lo que ya fue revisado.
 | `P3_energia_sostenibilidad.txt` | lente principal — eje vocacional |
 | `geowind_links.md` | recursos geoeólicos |
 
-### P4 — Finanzas Personales `[latente]`
+### P4 — Finanzas Personales `[activo]`
 | Archivo | Propósito |
 |---|---|
 | `P4_finanzas_inversiones.txt` | lente principal |
+| `PlantillaFinanzas2026_arquitectura.md` | doc canónico del libro (modelo, invariante, historial) |
+| `audit_finanzas.py` | auditor de conciliación, solo lectura |
+| `contexto_dashboard_claude_web.md` | contexto autocontenido para construir el Dashboard en LibreOffice |
+| `gen_control_viaticos.py` | generador de `Control_Viaticos.xlsx` (viáticos TME, xlsx gitignored) |
 
 ### P5 — Geopolítica y Economía `[latente]`
 | Archivo | Propósito |

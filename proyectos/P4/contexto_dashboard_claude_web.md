@@ -41,7 +41,7 @@ la razón; prefiero eso a que me sigas la corriente.
 
 Cinco hojas: `Transacciones` · `Saldos` · `Inversiones` · `Dashboard` · `Listas`
 
-### `Transacciones` — la fuente de datos (~500 filas, ene–ago 2026)
+### `Transacciones` — la fuente de datos (~780 filas, ene–nov 2026)
 
 | Col | Campo | Contenido |
 |---|---|---|
@@ -61,7 +61,7 @@ sin columnas auxiliares.
 
 ### `Saldos`
 
-Una fila por cuenta desde la 30, con saldo calculado, saldo real y una columna de
+Una fila por cuenta desde la 31, con saldo calculado, saldo real y una columna de
 diferencia que debe dar 0 (semáforo verde/rojo). Esta hoja ya está terminada y
 conciliada. **El Dashboard no debe tocarla.**
 
