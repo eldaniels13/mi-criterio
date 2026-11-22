@@ -34,6 +34,7 @@ Procesamiento: semanal o con `/process-inbox`.
 | `10-09-26_handoff_opencode-keybinds.md` | handoff | pendiente (sesión P2×P8: keybinds OpenCode ✅ + consolidación data/config en repo ✅; agentes propios pendientes) |
 | `24-09-26_handoff_wifi_telcel_fibonacci.md` | handoff | incidente cerrado (workaround USB-C) · fusión → `proyectos/P2/COSMIC_setup_custom.md` §11.6 |
 | `11-10-26_handoff_energia-fibonacci.md` | handoff | pendiente (sesión P2×P8: swapfile muerto por contigüidad medida, blocker logind ProtectHome, hallazgo S3 deep; plan mínimo: test S3 + hibernate al lv_swap 4 G) |
+| `22-11-26_handoff_ecosistema-soberano-movil-arch.md` | handoff de investigación | pendiente (P2×P8: arquitectura GrapheneOS + Arch + agentes, hardware y 15 fuentes sin verificar; destino propuesto `proyectos/P2/ecosistema_soberano_movil_escritorio.md`) |
 
 ---
 
