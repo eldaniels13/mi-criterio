@@ -42,6 +42,50 @@
     decisiones de liquidez deben considerarlo siempre
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PIZARRA DE SEGUIMIENTO — watchlist (nov 2026)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Interés analítico, NO posiciones. Ninguna de estas claves se ha
+  comprado ni asignado. Estados: [ ] por analizar · [~] observando ·
+  [x] evaluada (con tesis escrita). Las claves están tal como se
+  dictaron; verificar clave/serie exacta en el broker antes de cotizar
+  (serie BMV vs. ADR, mercado de origen). "Eje" es clasificación de
+  trabajo, no dato de ficha técnica.
+
+      Clave        Instrumento (dictado)            Eje
+  ──────────────────────────────────────────────────────────────────
+  [ ] HACK         Amplify Cybersecurity ETF (US)   ETF temático
+  [ ] BUG          Global X Cybersecurity ETF (US)  ETF temático
+  [ ] GMEXICO B    Grupo México (BMV)               minero-industrial
+  [ ] ALPEK A      Alpek (BMV)                      petroquímica
+  [ ] AMX          América Móvil (BMV / NYSE)       telecom
+  [ ] FIBRA VESTA  Fibra Vesta (BMV)                inmobiliario ind.
+  [ ] ESENTIA      Esentia Energy Systems (BMV)     infraestructura
+
+  LECTURA ESTRUCTURAL (antes de analizar nombre por nombre):
+  · Concentración geográfica: 5 de 7 son México (GMEXICO, ALPEK, AMX,
+    VESTA, ESENTIA). Si el portafolio ya está en MXN, esto no
+    diversifica: apila el mismo riesgo país y el mismo ciclo.
+  · Exposición duplicada: HACK y BUG siguen el mismo tema. Elegir uno
+    o justificar explícitamente por qué ambos.
+  · Tres vehículos distintos conviven aquí: ETF extranjero, acción BMV
+    y FIBRA. Su tratamiento fiscal MX, su liquidez y su exposición
+    cambiaria NO son equivalentes — validar antes de ejecutar.
+  · ESENTIA cruza lentes: infraestructura energética (P3) y empleador
+    objetivo de P6 (Siemens Energy participa en proyectos ESENTIA).
+
+  PREGUNTAS DE ENTRADA (aplicar a cada clave, en este orden):
+  1. ¿Cuál es la tesis estructural — no la moda de mercado?
+  2. ¿Tamaño de mercado y comparables? (punto ciego [!] declarado)
+  3. ¿Liquidez suficiente en horizonte < 2 años? (crédito educativo
+     activo: es restricción de liquidez, no nota al pie)
+  4. ¿Qué evidencia haría falsa la tesis?
+  5. ¿Qué peso máximo tolera el portafolio sin romper el criterio?
+
+  REGLA DE PROMOCIÓN: una clave solo pasa a la hoja `Inversiones` del
+  libro cuando tiene tesis escrita y respondidas las 5 preguntas. La
+  pizarra no es la hoja, y la hoja no es una recomendación.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   INSTRUCCIONES PARA CLAUDE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   · Dar marcos de análisis, NO recomendaciones directas.
