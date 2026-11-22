@@ -194,7 +194,7 @@
       credenciales, fiscales, tarjetas, emails, salarios, IPs y rutas UNC Windows. El push
       habría publicado FAM-32 sin bloquear. Añadir categoría PII terceros (nombres propios
       + rutas home) y probar con caso señuelo. Mientras tanto: revisar a mano antes de push.
-  [x] 22-11-26: sanitizado "Frida" -> FAM-32 en ToDo global y en
+  [x] 22-11-26: sanitizado nombre de tercero -> FAM-32 en ToDo global y en
       inbox/backup-FAM-32_lista_estrella-roja.md (renombrado); mapa.md ya tiene la fila
   [ ] Decidir si `inbox/backup-FAM-32_lista_estrella-roja.md` sigue en el repo público:
       tras el reemplazo aún expone nombres de documentos personales del tercero (rutas
@@ -665,6 +665,31 @@ DOCUMENTACIÓN PENDIENTE
   [ ] Ver si se extiende por config/plugin o requiere fork
   [ ] Definir esquema de metadatos por modelo + frecuencia de actualización
   [ ] Solo después, diseñar la UI
+
+
+  PERSONALIZACIÓN DE ENTORNO Y FLUJO DE SESIÓN EN TERMINAL (22-11-26)   [P2]
+  ─────────────────────────────────────────────────────────────────
+  Contexto: estados de sesión + rutina de handoff + cierre limpio desde
+  terminal, transversal a OpenCode y otros modelos. Solapa con el alias de
+  copia de guía ChatGPT (sección MEMORIA E INTEGRACIÓN IA) y con el
+  workflow de handoff existente (.claude/commands/handoff.md).
+
+  ── A · INVESTIGACIÓN DE VIABILIDAD Y ESTÁNDARES ──
+  [ ] Revisar repositorios públicos (ej. agent-session-manager) para validar
+      la implementación de estados.
+  [ ] Investigar uso y compatibilidad de multiplexores de terminal (tmux)
+      para la gestión de sesiones.
+
+  ── B · DESARROLLO DE RUTINAS DE HANDOFF ──
+  [ ] Investigar estándares o implementaciones existentes de archivos y
+      comandos "handoff" para estaciones de trabajo con OpenCode y diversos
+      modelos de lenguaje.
+  [ ] Diseñar una rutina que automatice el guardado de contexto y variables
+      de entorno.
+
+  ── C · INTEGRACIÓN EN FLUJO DE TRABAJO ──
+  [ ] Crear alias o función de terminal (comando `/bye`) que ejecute la
+      rutina de handoff y cierre la sesión limpiamente.
 
 
   SKILLS CROSS-AI (13-09-26)
