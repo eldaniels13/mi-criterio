@@ -2,16 +2,18 @@
   TODO GLOBAL UNIFICADO — eldaniels · 2026-03-27
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
-  Actualizado: 2026-10-11 — cola #2 cerrada; #3 replanteado: swapfile descartado
-           por contigüidad medida, blocker logind, hallazgo S3 deep, plan mínimo
-           (previo 2026-10-10 — backupFRIDA: intento final ejecutado, en espera de Frida)
+  Actualizado: 2026-11-22 — Batch 2: gate por conversación (fail-closed) +
+           637 parseables · 11 cuarentena · 130 excluidas dominio (ver sección abajo)
+           (previo 2026-10-11 — cola #2 cerrada; #3 replanteado: swapfile descartado
+           por contigüidad medida, blocker logind, hallazgo S3 deep, plan mínimo)
+           (previo 2026-10-10 — backup-FAM-32: intento final ejecutado, en espera de FAM-32)
            (previo 2026-10-04 — cola multi-sesión + limpieza sesiones vacías Claude Code)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
   COLA MULTI-SESIÓN (04-10-26) — orden sugerido
   ─────────────────────────────────────────────────────────────────
-  [~]  1. Recuperación backupFRIDA — INTENTO FINAL EJECUTADO; espera verificación de Frida (detalle abajo)
+  [~]  1. Recuperación backup-FAM-32 — INTENTO FINAL EJECUTADO; espera verificación de FAM-32 (detalle abajo)
   [x]  2. Liberar espacio en fibonacci — HECHO 10/11-10-26: /home 85 → 38 %; cachés,
         ISO y restos Copilot fuera; uv 10 G se conserva (lock de claude-mem). Su fin
         original (habilitar swapfile) quedó sin objeto — swapfile descartado (ver #3)
@@ -28,25 +30,25 @@
         IA LOCAL — SEGUIMIENTO": OLLAMA_MODELS, granite4.1:8b, etc.)
 
 
-  RECUPERACIÓN backupFRIDA — INTENTO FINAL EJECUTADO (10-10-26)
+  RECUPERACIÓN backup-FAM-32 — INTENTO FINAL EJECUTADO (10-10-26)
   ─────────────────────────────────────────────────────────────────
   Escaneos completados:
   · /home (vg0-lv_home): reanudado desde offset 191,119,288 y corrido hasta el
     final de la pasada (log llegó al sector 886,398,975; Elapsed 4h34m).
-    Salida: tenochtitlan …/backupFRIDA_trabajo/home-final (441,060 archivos; un
+    Salida: tenochtitlan …/backup-FAM-32_trabajo/home-final (441,060 archivos; un
     "podador" deja solo docs + zip + txt≤1MB y borra el resto).
   · Kingston DataTraveler (/dev/sdb): 20,827 archivos → ningún documento de
-    Frida (corpus de tercero). DESCATALOGADA.
+    FAM-32 (corpus de tercero). DESCATALOGADA.
   · Cruce estricto (dedupe por sha256/md5 + fragmento de nombre + contenido):
-    6 documentos de Frida CONFIRMADOS + 1 posible (van en el ZIP).
+    6 documentos de FAM-32 CONFIRMADOS + 1 posible (van en el ZIP).
 
   ENTREGABLE
-  · /run/media/eldaniels/tenochtitlan/backupFRIDA_recup.zip
-    (copia aux: /var/tmp/recup-meta/final/backupFRIDA_recup.zip)
+  · /run/media/eldaniels/tenochtitlan/backup-FAM-32_recup.zip
+    (copia aux: /var/tmp/recup-meta/final/backup-FAM-32_recup.zip)
   · 47 entradas · 8.19 MB · sha256
     91c857da79c9721467fb0d8bb4655962fa4980fc5136ebf658ecb1827c5592bb
-  · Nombres byte-exactos (acentos NFC) del listado de Frida.
-  · Nuevos confirmados: Hoja membretada Oficio…Formal Azul (Author Frida Capote),
+  · Nombres byte-exactos (acentos NFC) del listado de FAM-32.
+  · Nuevos confirmados: Hoja membretada Oficio…Formal Azul (Author FAM-32),
     LAS ÁREAS FUNCIONALES DE LAS EMPRESAS, PASEADORA DE PERROS,
     English proyecto .pdf, LOS SOFISTAS.pdf, PRESENTACIÓN DE LA MATERIA DE
     HISTORIA DE ESPAÑA..pdf; posible: Proyecto final.pdf (_POR_CONFIRMAR).
@@ -57,9 +59,9 @@
     (checkpoint preservado en …/home-run/photorec.ses y pausa_20261007_*)
 
   PENDIENTES DE LA RECUPERACIÓN:
-  [ ] Verificación de Frida: cuando envíe su listado v4, confirmar los 6 fills
+  [ ] Verificación de FAM-32: cuando envíe su listado v4, confirmar los 6 fills
       por md5/sha256 y re-cruzar lo que siga faltando.
-  [ ] Tras confirmación: limpiar tenochtitlan/backupFRIDA_trabajo/ (dejar SOLO
+  [ ] Tras confirmación: limpiar tenochtitlan/backup-FAM-32_trabajo/ (dejar SOLO
       el ZIP). NO tocar el contenido original de la unidad (backup_critico.vc,
       backupGABY/, scripts_rojita/, VeraCrypt_Linux_Montaje.txt).
   [ ] Cerrar el ítem y liberar espacio (enlaza con #2 de la cola).
@@ -104,43 +106,132 @@
         (git, sensitive info, AUR).
 
 
-  BATCH 2 — EXPORT CRUDO v2 + RUMBO PRIVADO (10-10-26 → 14-10-26)  [P2 × P6 × P8]
+  BATCH 2 Y CONSOLIDACIÓN DE CONOCIMIENTO IA (10-10-26 → 22-11-26)  [P2 × P6 × P8]
   ─────────────────────────────────────────────────────────────────
-  Crudos y pipeline FUERA del repo: ~/Codes/ia.files/ (repo git local sin remoto):
-  sanitizar.py v2 · probar.py · ver.py · validar.py · extraer.md · mapa.md · b2/entradas.txt.
-  Alcance: exports web + history.jsonl.
-  Claude Code/claude-mem/Hermes/OpenCode → Fase 8. Vault recuperado: ia.files/claude-code-vault/
-  (280 .jsonl, sha256 OK; 44 sesiones reales de mi-criterio, el resto observer de claude-mem).
+  OBJETIVO: actualizar mi-criterio (perfil, proyectos, patrones) con la evidencia de los
+  exports de IA web, sincronizar las herramientas multi-agente y documentar la
+  infraestructura para la futura IA local agéntica de fibonacci.
+  Pipeline FUERA del repo: ~/Codes/ia-files/ (git local sin remoto). No publicar.
+  Alcance: exports web (Claude, DeepSeek, Gemini/Google, ChatGPT) + history.jsonl de
+  Claude Code. Crudos y llave de reidentificación nunca salen de ia-files.
+  DECISIONES (no reabrir): gate por conversación fail-closed (no pendientes==0 global);
+  IA externa preparar_lote.md = solo texto (nunca exports crudos); V1 privada primero,
+  V2 pública al final tras síntesis.
+
+  ── A · PIPELINE DE SANITIZACIÓN Y EXTRACCIÓN ──
   [x] cleanupPeriodDays = 36500 en ~/.claude/settings.json
-  [x] v1 (normalizar.py) descartada: perdía thinking/herramientas/adjuntos/ramas/tiempos y
-      sobre-redactaba (timestamps epoch-ms como "tarjetas")
-  [x] sanitizar.py v2: 778 convs + 16 documentos (instrucciones de proyectos, memoria, reflexiones,
-      accesos); auditoría de no-pérdida exit 0 en 6 fuentes; probar.py TODO OK; determinista
-  [x] Re-piloto v2: 3 convs, 39/39 ítems válidos (YAML jerárquico con msg + ts)
-  [x] dominio(): forzado laboral por ruta acotado a `Documents/Chamba/TME_GA` (+ alias histórico
-      `TME Glass Americas`), no a todo `Documents/Chamba/` → `mi-rumbo` no se clasifica laboral
-  [x] FASE A · mapa.md curado (variantes del nombre, danyb/eldaniels13, TME/Glass, vocabulario
-      laboral) → re-corrido: 778 convs, sin_ts=0, desconocidos=0, faltantes {}, nombre/CP 0 en
-      salida. login_history: city/region null (solo country MX), sin fila nueva.
-  [ ] FASE B · umbral dominio mixto/laboral (PENDIENTE; reparto nuevo 647 personal · 65 mixto ·
-      66 laboral; provisional laboral≥10 · mixto≥3)
-  [ ] DECIDIR: `Daniel` suelto como PROPIO (79 sustituciones) redacta también a homónimos;
-      quitar la fila si se prefiere conservar. `eldaniels` queda CONSERVAR (seudónimo público).
-  [ ] whisper-cpp (repo oficial extra) → transcribir 16 .wav de Gemini a ia.files/transcripciones/
-  [ ] git init de ia.files (bloque para eldaniels) + copia de mapa.md y crudos al vault
-  [ ] chmod 700 ia.files/claude-code-vault (quedó 777 por rsync desde NTFS)
-  [ ] ⏸ P2: extracción masiva Sonnet (oleadas de 5), bloqueada hasta cerrar Fases A y B
-  [ ] Batch 2b: export de ChatGPT (solicitado, nunca llegó) — reintentar / revisar spam
-  [ ] Hueco de datos: 3 convs vacías de claude.ai perdidas ("sesión no disponible") + 19 con
-      cuerpo vacío en el export + campo model vacío (opcional: solicitud ARCO a Anthropic)
+  [x] v1 (normalizar.py) descartada: perdía thinking/herramientas/adjuntos/ramas/tiempos
+      y sobre-redactaba (timestamps epoch-ms como "tarjetas")
+  [x] sanitizar.py v2: 778 convs + 16 documentos; auditoría no-pérdida exit 0 en 6 fuentes;
+      probar.py TODO OK; determinista
+  [x] Re-piloto v2: 3 convs, 39/39 ítems YAML válidos (msg + ts)
+  [x] dominio(): forzado laboral por ruta acotado a Documents/Chamba/TME_GA (+ alias TME
+      Glass Americas), no a todo Documents/Chamba/ → mi-rumbo no se clasifica laboral
+  [x] FASE A · mapa.md curado (variantes nombre, danyb/eldaniels13, TME/Glass, vocabulario
+      laboral) → 778 convs, sin_ts=0, desconocidos=0, faltantes {}, nombre/CP 0 en salida
+  [x] sanitizar.py v3.4 (22-11-26): --offset/--limit → ventanas deterministas b2/ventanas/
+      NNNN-NNNN/; candidatos_por_conv; salidas conversaciones.jsonl + para_parse.jsonl +
+      manifiesto.json (+ cuarentena.jsonl)
+  [x] ver.py --parse: fail-closed, solo abre IDs en para_parse.jsonl
+  [x] probar.py: test_gate_por_conversacion (canario sintético)
+  [x] Gate por conversación: parseable = dominio personal + sin candidatos pendientes +
+      estructura válida
+  [x] Corrida completa: 778 convs → 633 parseables + 15 cuarentena + 130 excluidas
+  [x] Extracción de prueba claude_e3522550 (INCOMPLETA ~15/183 msgs; solo valida flujo)
+  [ ] FASE B · umbral dominio mixto/laboral (actual 648 personal · 65 mixto · 65 laboral;
+      provisional laboral≥10 · mixto≥3)
+  [ ] DECIDIR: `Daniel` suelto como PROPIO (79 sustituciones) redacta homónimos; quitar
+      si se prefiere conservar. `eldaniels` queda CONSERVAR (seudónimo público)
+  [ ] Hueco de datos: 3 convs vacías de claude.ai perdidas + 19 con cuerpo vacío + model
+      vacío (opcional: solicitud ARCO a Anthropic)
+
+  ── B · ESTADO Y CURACIÓN ──
+  · 637 parseables: claude_code_history 295 · deepseek 145 · claude 86 · gemini 82 ·
+    google_modo_ia 29 (promedio ~5.7 msgs/conv)
+  · 11 cuarentena: 5 SECRETO (enmascarados) + 6 PER (nombres)
+  · 130 excluidas por dominio: 65 mixto + 65 laboral
+  · 72 candidatos únicos pendientes (tabla: `python3 sanitizar.py b2`)
+  [x] 22-11-26: exclusiones.md += 4 RUIDO (falsos positivos PER) → re-corrido:
+      633→637 parseables, 15→11 cuarentena, 76→72 pendientes; manifiesto consistente
+      (términos concretos solo en ia-files/exclusiones.md, no en este repo)
+  [ ] Curar resto de 72 candidatos — requiere contexto de fragmento (mejora abajo).
+      SECRETOS enmascarados (liberables sin tocar mapa); nombres por confirmar
+      (detalle en ia-files, local; no replicar aquí)
+  [ ] Mejora sanitizar.py: fragmento ~60-80 chars por candidato en tabla_pendientes()
+      → DIFERIDA a la sesión de unificación de CLI (G)
+
+  ── C · BATCH 2b — CHATGPT (incremental) ──
+  [ ] Export ChatGPT en ~/Codes/ia-files/ChatGPT/ (409 convs, ~55 incrementales sobre
+      paquete previo), NO registrado
+  [ ] Flujo b2b: ia-web (preparar_lote.md, planificador estructural solo texto) para
+      preparar el export crudo → registrar b2b/entradas.txt → probar.py → sanitizar.py
+      por ventanas → curar mapa.md/exclusiones.md → sesión de integración a mi-criterio
+  [ ] Deduplicar contra paquete previo (solo extraer incrementales)
+
+  ── D · SEPARACIÓN mi-rumbo / mi-criterio ──
+  [ ] Separación mi-rumbo (repo privado ~/Documents/Chamba/mi-rumbo/, sin remoto) vs
+      mi-criterio público; purga historial P6 (filter-repo); categoría RUMBO en
+      auditar_pre_push.sh. Primero analizar batch nuevo, luego separar. Archivos "revisar"
+      (P6_ayuda_futuro, PerfilCVs_Descripciones, inbox/02-05 cv-siemens, 27-04 k2,
+      23-04 session-compact, 10-10 handoff claude-ai-web, recursos/claude-commands/
+      apply+calibrate) → revisión pendiente
   [ ] DECIDIR: convs con contenido laboral (TME/comisiones/clientes) → excluir del análisis
-  [ ] Separación mi-rumbo (repo privado ~/Documents/Chamba/mi-rumbo/, sin remoto) vs mi-criterio
-      público; purga de historial P6 (filter-repo); categoría RUMBO en auditar_pre_push.sh.
-      Primero analizar batch nuevo, luego separar. Archivos "revisar" (P6_ayuda_futuro,
-      PerfilCVs_Descripciones, inbox/02-05 cv-siemens, 27-04 k2, 23-04 session-compact,
-      10-10 handoff claude-ai-web, recursos/claude-commands/apply+calibrate) → revisión pendiente
-  [ ] Corregir en inbox/10-10-26_handoff_claude-ai-web.md la regla "[confirmado] público no
-      expone búsqueda de empleo" al procesar el inbox (BRIDGE_SYNC.md no existe: fantasma)
+  [ ] Corregir en inbox/10-10-26_handoff_claude-ai-web.md la regla "[confirmado] público
+      no expone búsqueda de empleo" (BRIDGE_SYNC.md no existe: fantasma)
+
+  ── E · INFRAESTRUCTURA Y SEGURIDAD DEL PIPELINE ──
+  [x] Vault recuperado ia-files/claude-code-vault/ (280 .jsonl, sha256 OK; 44 sesiones
+      reales de mi-criterio, resto observer de claude-mem)
+  [x] 22-11-26: .gitignore de ia-files cubre b2/ventanas/; ventana de prueba 0000-0004
+      eliminada
+  [ ] whisper-cpp (repo oficial extra) → transcribir 16 .wav de Gemini a transcripciones/
+  [ ] git init de ia-files (bloque para eldaniels) + copia de mapa.md y crudos al vault
+  [ ] chmod 700 ia-files/claude-code-vault (quedó 777 por rsync desde NTFS)
+  [ ] ⚠ COMMIT pendiente en ia-files: sanitizar.py v3.4, ver.py --parse, probar.py,
+      mapa.md, exclusiones.md, .gitignore, b2/manifiesto.json, extracción de prueba
+  [ ] ⚠ Verificar/mejorar `.claude/scripts/auditar_pre_push.sh`: 22-11-26 quedó claro que
+      NO detecta nombres de terceros (PII tipo FAM-32) ni rutas /home/<usuario>/ — solo
+      credenciales, fiscales, tarjetas, emails, salarios, IPs y rutas UNC Windows. El push
+      habría publicado FAM-32 sin bloquear. Añadir categoría PII terceros (nombres propios
+      + rutas home) y probar con caso señuelo. Mientras tanto: revisar a mano antes de push.
+  [x] 22-11-26: sanitizado "Frida" -> FAM-32 en ToDo global y en
+      inbox/backup-FAM-32_lista_estrella-roja.md (renombrado); mapa.md ya tiene la fila
+  [ ] Decidir si `inbox/backup-FAM-32_lista_estrella-roja.md` sigue en el repo público:
+      tras el reemplazo aún expone nombres de documentos personales del tercero (rutas
+      /home, nombres de archivo, hashes). Opción segura: git rm --cached + .gitignore.
+
+  ── F · SINCRONIZACIÓN DE HERRAMIENTAS MULTI-AGENTE ──
+  Contexto: Claude Code, OpenCode, Hermes y claude-mem comparten contexto curado desde
+  mi-criterio (adaptadores generados: ~/.claude/CLAUDE.md, ~/.config/opencode/AGENTS.md,
+  Hermes nativo). Sin duplicar fuentes de verdad ni filtrar información sensible.
+  [x] Adaptadores generados desde AGENTS.md + AGENTS.global.md + perfil V1 privado
+      (.claude/scripts/generar_contexto.py; --check verifica presupuesto y sincronía)
+  [x] 22-11-26: AGENTS.md actualizado (gate por conversación) + adaptadores regenerados
+  [ ] Decidir integración Hermes con AGENTS.global.md (SOUL.md + memories/USER.md +
+      memories/MEMORY.md nativos; no sobrescribir para no romper su ciclo de aprendizaje)
+  [ ] Documentar el flujo de sincronización cuando cambie la fuente o el presupuesto
+
+  ── G · INFRAESTRUCTURA PARA IA LOCAL AGÉNTICA (fibonacci) ──
+  [ ] Unificar CLI de Python (ia-files): un solo punto de entrada con -h/--help; help en
+      tres partes (uso por comando con sintaxis+opciones+ejemplos, descripción general,
+      banner/esquema ASCII); decidir menú interactivo vs programa de terminal; objetivo:
+      soberanía de sanitización de archivos privados, conversaciones y exports crudos.
+      INCLUIR: mejora de contexto de candidatos (fragmento) diferida en B.
+  [ ] Evaluar modelos locales con tool-calling real (qwen2.5-coder:1.5b falló: declara
+      capability pero no emite tool_calls; ver HANDOFF_LLM_agentico_local.md §11)
+  [ ] Detalle y fuentes: proyectos/P2/HANDOFF_LLM_agentico_local.md §12 y sección
+      "SOBERANÍA IA LOCAL — SEGUIMIENTO" abajo
+
+  ── H · PLAN DE PARSEO (por definir) ──
+  [ ] Siguiente sesión: fresh start desde mi-criterio, tandas cronológicas
+  [ ] Subagentes de 5 conversaciones cada uno, uno por proveedor (se termina al agotar
+      sus conversaciones)
+  [ ] Resultados → contenedor apilado sin pérdida de calidad/contenido (por definir:
+      ubicación, validación de no-pérdida)
+  [ ] Integración a mi-criterio en sesión posterior (fresh start, sin ruido)
+  [!] Plan de subagentes aún por definir: faltan detalles y mejoras que se deciden en
+      sesiones futuras. NO cerrar el diseño sin validar factibilidad (distribución
+      desigual: claude_code_history 295 vs google_modo_ia 28).
 
 
   SPOTIFY → SOBERANÍA DE DATOS MUSICALES  (P2 × P4 · multi-sesión)
@@ -559,6 +650,22 @@ DOCUMENTACIÓN PENDIENTE
          subagentes para las lentes del repo
   [ ]  Verificar que `cosmic-term` no intercepte `ctrl+x` ni `ctrl+t`
 
+  SELECTOR DE MODELOS OPENCODE (Ctrl+X M) — reformateado 22-11-26
+  [ ] Por modelo: descripción corta + para qué sirve, empresa/país, restricciones,
+      capacidades (código/generales, estrellas), privacidad (estrellas: entrenamiento,
+      retención, acceso humano), costo, popularidad (req/h/día), marca/agrupación
+      (OpenCode Go vs no). Datos de fuentes externas con caché local, no a mano.
+  [ ] Vista panorama: estado del mercado actualizado por intervalos; distinguir
+      cerrados (ChatGPT/Claude) vs abiertos (DeepSeek/Qwen)
+  [!] Factibilidad antes de diseñar: popularidad/capacidad tienen fuentes públicas;
+      privacidad en estrellas NO estandarizada → derivar de políticas con regla propia;
+      revisar ToS y estabilidad de APIs de terceros
+  [ ] Inventario de fuentes (capacidad, popularidad, privacidad, costo) + viabilidad
+  [ ] Revisar cómo está construido el selector en OpenCode local (código/config/plugin)
+  [ ] Ver si se extiende por config/plugin o requiere fork
+  [ ] Definir esquema de metadatos por modelo + frecuencia de actualización
+  [ ] Solo después, diseñar la UI
+
 
   SKILLS CROSS-AI (13-09-26)
   ─────────────────────────────────────────────────────────────────
@@ -683,41 +790,3 @@ DOCUMENTACIÓN PENDIENTE
   · "Configurar Git en VM" y "Neovim config" vienen de memorias
     de sesiones anteriores donde quedaron pendientes
 
-"""corregir formato y acomodar respectivamente:
-# TODO global
-
-## 1. Unificar CLI de Python (IA Files)
-- [ ] Un solo punto de entrada con `-h` y `--help`
-- [ ] Help con tres partes: uso de cada comando bien explicado (formato estándar: sintaxis, opciones, ejemplos), descripción general del programa, y presentación visual en terminal (banner o esquema ASCII) que represente el comando unificado
-- [ ] Decidir formato: menú interactivo en CLI vs. programa de terminal dentro del repo
-- [ ] Objetivo: soberanía de la sanitización de archivos privados, conversaciones y exports crudos de proveedores de IA web
-
-## 2. Selector de modelos de OpenCode (Ctrl+X M)
-Objetivo: que el selector muestre, además del nombre, información suficiente para decidir qué modelo usar y por qué. Los datos vienen de fuentes externas y se refrescan por intervalos (caché local), no se curan a mano.
-
-Por modelo:
-- [ ] Descripción corta y para qué sirve
-- [ ] Empresa que lo produce y país de origen
-- [ ] Restricciones
-- [ ] Capacidades (código y generales), en estrellas
-- [ ] Nivel de privacidad en estrellas: si entrena con tus datos, retención, acceso humano
-- [ ] Costo
-- [ ] Popularidad: solicitudes por hora/día/rango de tiempo
-- [ ] Marca y agrupación: incluido en OpenCode Go vs. no
-
-Vista de panorama:
-- [ ] Estado actual del mercado de modelos, actualizado cada cierto tiempo (no tiempo real)
-- [ ] Distinguir cerrados (ChatGPT, Claude) vs. abiertos (DeepSeek, Qwen, etc.)
-
-[!] Factibilidad antes de diseñar:
-- Capacidad y popularidad: hay fuentes públicas (rankings de benchmarks, OpenRouter para uso por modelo)
-- Privacidad en estrellas: no existe como dato estandarizado, hay que derivarla de las políticas de cada proveedor con una regla de puntuación definida por ti
-- Revisar términos de uso y estabilidad de las APIs de terceros
-
-## 3. Sesión pendiente: investigar modificación del selector
-- [ ] Inventario de fuentes de datos (capacidad, popularidad, privacidad, costo) y su viabilidad
-- [ ] Revisar cómo está construido el selector en tu OpenCode local (código fuente, config o plugin)
-- [ ] Ver si se extiende por config/plugin o requiere fork
-- [ ] Definir esquema de metadatos por modelo y frecuencia de actualización
-- [ ] Solo después, diseñar la UI
-"""
