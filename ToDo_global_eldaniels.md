@@ -96,6 +96,10 @@
       · Idea: modelo barato y rápido (Haiku 5.5 Flash V4.1 y más por
         investigar) NO escribe código ni decide diseño; solo clasifica
         riesgo/complejidad y decide seguir/frenar/reintentar.
+        [22-11-26: "Haiku 5.5 Flash V4.1" no existe — son dos modelos
+        mezclados. Catálogo real y precios: recursos/opencode_setup_reference.md
+        §7.2. Candidato natural: el mismo modelo que use `/aux` → un solo
+        Flash, dos usos.]
       · Filtro previo: todo comando que borre, sobrescriba o modifique fuera del
         proyecto pasa por el gatekeeper; riesgo > 0.5 → parar y pedir
         confirmación humana; bajo riesgo → continuar sin preguntar.
@@ -650,6 +654,26 @@ DOCUMENTACIÓN PENDIENTE
          subagentes para las lentes del repo
   [ ]  Verificar que `cosmic-term` no intercepte `ctrl+x` ni `ctrl+t`
 
+  MODELO AUXILIAR PERMANENTE — /aux (22-11-26)   [P2 × P8]
+  ─────────────────────────────────────────────────────────────────
+  Criterio y catálogo verificado: recursos/opencode_setup_reference.md §7.
+  Regla: el modelo principal no gasta contexto en lo que un Flash resuelve.
+  [x]  Catálogo verificado contra `opencode models` (26 modelos OpenCode Go,
+       precios; el texto de origen traía los dólares corruptos por zsh)
+  [x]  `/ask` corregido → el comando nativo de V2 es `/btw`
+  [x]  Comando `/aux` creado (model: opencode-go/mimo-v2.6-flash, agent: plan,
+       subagent: true) en ~/.config/opencode/commands/aux.md — gitignored
+  [ ]  Confirmar en la TUI que `/aux` aparece y responde (no verificado aún)
+  [ ]  BENCHMARK 10 preguntas reales: mimo / qwen3.8-flash / glm-5.3-flash /
+       haiku-5-5 / muse-spark → latencia, tokens in/out, repreguntas, calidad
+  [ ]  Con datos: fijar el modelo de `/aux` y su variante de esfuerzo (#low/#none)
+  [ ]  Evaluar variantes gratis (hy4-flash-free, beam-free, iceman-free) antes
+       de pagar — y no usarlas como única dependencia (sin SLA)
+  [!]  Hallazgo: el servidor no puede vigilar ~/.config/opencode
+       ("inotify_add_watch ... Not a directory", symlink a directorio) →
+       los cambios de comandos/config pueden no recargarse en caliente;
+       verificar con `/reload` o reinicio del servicio
+
   SELECTOR DE MODELOS OPENCODE (Ctrl+X M) — reformateado 22-11-26
   [ ] Por modelo: descripción corta + para qué sirve, empresa/país, restricciones,
       capacidades (código/generales, estrellas), privacidad (estrellas: entrenamiento,
@@ -765,6 +789,9 @@ DOCUMENTACIÓN PENDIENTE
          4 G (bajar image_size + `resume=UUID=edab6744-…`); (3) solo si no alcanza → shrink
          /home offline → `lv_swap2` 16 G con `resume=UUID`. Detalle:
          inbox/11-10-26_handoff_energia-fibonacci.md
+       · 22-11-26: logger `bat-log.sh` + analizador `bat_analyze.py` en `proyectos/P2/`
+         (validados sin sudo; **no instalados**). Falta `sudo install` + smoke test +
+         Fase 1 (S3 2 h). Detalle: inbox/22-11-26_handoff_energia-fibonacci.md
   [ ]  Hardware: limpieza + pasta térmica (98°C con 45s de carga trivial, margen 2°C real)
   [ ]  Hardware: revisar/reemplazar pila de moneda CMOS **CR-2032** (causa raíz del reset del 15-sep)
 

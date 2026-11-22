@@ -742,6 +742,8 @@ observado al cargar ≈24 W). El manual Dell solo especifica adaptadores **barri
   2. **Fase 2:** test de hibernación al **`lv_swap` de 4 G existente** — bajar `image_size` (~3 G,
      `tmpfiles.d`), añadir `resume=UUID=edab6744-6fd1-4420-b7dc-946030e22226`, reboot, `systemctl hibernate`
      (enchufado, trabajo guardado) → el journal da el tamaño real de la imagen. Cero cirugía de disco.
+     Verificado 22-11: el initramfs ya trae `systemd-hibernate-resume`; con hook `systemd` **no** hace
+     falta añadir el hook `resume` ni regenerar con `mkinitcpio -P`.
   3. **Fase 3 (solo si la medición lo exige):** shrink offline de `/home` (422.7 G→390 G, mínimo ~160 G) +
      `lvcreate -L 16G -n lv_swap2 vg0` + `mkswap` + `resume=UUID=…` (LV dedicado = la forma más portable:
      el UUID viaja en el volumen, sin offsets frágiles).
@@ -751,6 +753,24 @@ observado al cargar ≈24 W). El manual Dell solo especifica adaptadores **barri
      diseño A puro.
 - **Estado:** S3 test y 4G test **no ejecutados** (diseñado ≠ medido). Decisión 4 G vs 16 G abierta.
   Detalle completo: `inbox/11-10-26_handoff_energia-fibonacci.md`.
+
+**k) Registro automático de consumo — 2026-11-22 (preparado, no instalado).**
+
+Hook de `systemd-sleep` + analizador para medir cada cierre de tapa sin cronómetros manuales.
+Scripts canónicos: `proyectos/P2/bat-log.sh` y `proyectos/P2/bat_analyze.py` (validados con
+`bash -n`, `py_compile` y un CSV sintético; **sin `sudo` todavía**).
+
+- El hook solo lee sysfs y agrega una línea a `/var/log/bat-sleep.csv`: `epoch, iso, phase,
+  action, mem_sleep, energy_uwh, capacity, bat_status, ac`.
+- `BAT0` de este equipo **no expone `energy_now`**; el hook usa `charge_now × voltage_now`
+  (verificado: 3.127 Ah × 7.48 V = 23.39 Wh al 50 %).
+- `systemd-sleep` solo ejecuta `/usr/lib/systemd/system-sleep/` (man verificado). En
+  `suspend-then-hibernate` el hook recibe una sola acción con ese nombre, no dos pares.
+- El analizador empareja `pre`/`post`, descarta sleeps < 10 min, muestras con cargador y
+  energía negativa; reporta W y %/h por modo.
+- Instalación pendiente (la corre eldaniels): `sudo install -m 755
+  proyectos/P2/bat-log.sh /usr/lib/systemd/system-sleep/bat-log.sh`. Detalle:
+  `inbox/22-11-26_handoff_energia-fibonacci.md`.
 
 ---
 
