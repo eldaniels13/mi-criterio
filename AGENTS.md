@@ -56,10 +56,14 @@ index. Update it whenever files move/are added.
 | `recursos/` | Guías de referencia guardadas. |
 | `inbox/` | Captura, handoffs y sesiones; `sesiones/` ya no existe. |
 
-## Batch 2 (pendiente)
+## Batch 2 (en curso — gate por conversación)
 
 - Prompt canónico: `inbox/12-10-26_Pompt-Análisis-Batch2-Evolucion.md`.
-- No iniciar hasta que `sanitizar.py b2` reporte `pendientes == 0` y `mapa.md` esté curado.
+- **Gate por conversación (fail-closed, 22-11-26):** una conversación es parseable si
+  dominio = personal + sin candidatos pendientes + estructura válida. Ya **no** se exige
+  `pendientes == 0` global; las conversaciones con candidatos van a cuarentena.
+  Estado y plan de parseo (tandas + subagentes): ToDo sección
+  "BATCH 2 Y CONSOLIDACIÓN DE CONOCIMIENTO IA".
 - Respetar las paradas P1–P5 del prompt; no crear arquitectura nueva (`_index`, `profile/`,
   `methodology/`, `patterns/`, `timeline/`, `open-questions.md`, cambios en `P#` o `ToDo`)
   hasta terminar de parsear el batch.
