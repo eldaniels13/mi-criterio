@@ -669,10 +669,10 @@ DOCUMENTACIÓN PENDIENTE
 
   PERSONALIZACIÓN DE ENTORNO Y FLUJO DE SESIÓN EN TERMINAL (22-11-26)   [P2]
   ─────────────────────────────────────────────────────────────────
-  Contexto: estados de sesión + rutina de handoff + cierre limpio desde
-  terminal, transversal a OpenCode y otros modelos. Solapa con el alias de
-  copia de guía ChatGPT (sección MEMORIA E INTEGRACIÓN IA) y con el
-  workflow de handoff existente (.claude/commands/handoff.md).
+  Contexto: estados de sesión + handoff como comando del entorno + cierre
+  limpio desde terminal, transversal a OpenCode y otros modelos. Base ya
+  existente: .claude/commands/handoff.md + inbox/_PLANTILLAS/handoff.md.
+  Solapa con el alias de copia de guía ChatGPT (MEMORIA E INTEGRACIÓN IA).
 
   ── A · INVESTIGACIÓN DE VIABILIDAD Y ESTÁNDARES ──
   [ ] Revisar repositorios públicos (ej. agent-session-manager) para validar
@@ -680,16 +680,22 @@ DOCUMENTACIÓN PENDIENTE
   [ ] Investigar uso y compatibilidad de multiplexores de terminal (tmux)
       para la gestión de sesiones.
 
-  ── B · DESARROLLO DE RUTINAS DE HANDOFF ──
-  [ ] Investigar estándares o implementaciones existentes de archivos y
-      comandos "handoff" para estaciones de trabajo con OpenCode y diversos
-      modelos de lenguaje.
+  ── B · HANDOFF COMO COMANDO DEL ENTORNO LOCAL ──
+  Base ya existente (no reinventar): .claude/commands/handoff.md +
+  inbox/_PLANTILLAS/handoff.md. Lo que falta es exponerlo como comando
+  invocable desde la estación de trabajo, no solo dentro del repo.
+  [ ] Integrar `/handoff` como comando del entorno local (OpenCode y demás
+      estaciones de trabajo), reutilizando la plantilla y el workflow ya
+      documentados.
+  [ ] Decidir dónde vive el comando (comando de agente vs. script en
+      ~/.local/bin vs. alias de shell) para no duplicar tres implementaciones.
   [ ] Diseñar una rutina que automatice el guardado de contexto y variables
       de entorno.
 
   ── C · INTEGRACIÓN EN FLUJO DE TRABAJO ──
-  [ ] Crear alias o función de terminal (comando `/bye`) que ejecute la
-      rutina de handoff y cierre la sesión limpiamente.
+  [ ] Crear alias o función de terminal `bye` (sin `/`: zsh lo interpreta como
+      ruta absoluta) que ejecute la rutina de handoff y cierre la sesión
+      limpiamente.
 
 
   SKILLS CROSS-AI (13-09-26)
