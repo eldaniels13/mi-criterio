@@ -58,7 +58,7 @@ index. Update it whenever files move/are added.
 
 ## Batch 2 (en curso — gate por conversación)
 
-- Prompt canónico: `inbox/12-10-26_Pompt-Análisis-Batch2-Evolucion.md`.
+- Prompt canónico: `inbox/12-10-26_captura_prompt-analisis-batch2-evolucion.md`.
 - **Gate por conversación (fail-closed, 22-11-26):** una conversación es parseable si
   dominio = personal + sin candidatos pendientes + estructura válida. Ya **no** se exige
   `pendientes == 0` global; las conversaciones con candidatos van a cuarentena.
