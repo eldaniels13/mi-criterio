@@ -38,6 +38,7 @@ Procesamiento: semanal o con `/process-inbox`.
 | `22-11-26_handoff_ecosistema-soberano-movil-arch.md` | handoff de investigación | pendiente (P2×P8: arquitectura GrapheneOS + Arch + agentes, hardware y 15 fuentes sin verificar; destino propuesto `proyectos/P2/ecosistema_soberano_movil_escritorio.md`) |
 | `22-11-26_handoff_laptops-arch-ia-local-mx.md` | handoff de investigación | pendiente (P2×P4×P8: guía de laptops Arch+IA local MX, 69 líneas; precios sin fuente ni fecha — verificar antes de decidir; destino propuesto `proyectos/P2/laptops_arch_linux_ia_local_mx.md`) |
 | `22-11-26_captura_modelo-auxiliar-opencode.md` | captura (IA externa) | archivado (fusión → `recursos/opencode_setup_reference.md` §7; residuo verificado `perdida==0`) |
+| `22-11-26_handoff_modelo-auxiliar-opencode.md` | handoff | pendiente (P2×P8: `/aux` escrito y no ejecutado; benchmark de 10 preguntas y drift `scout` abiertos) |
 
 ---
 
