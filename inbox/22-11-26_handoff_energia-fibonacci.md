@@ -2,7 +2,7 @@
 
 **Fecha de corte:** 2026-11-22 · **Herramienta:** sesión de voz con Claude ("Clau") → OpenCode
 **Lente(s):** P2 principal × P8 (Linux/hardware) · P3 de fondo
-**Estado global:** 🟡 preparado — hook y analizador en repo; falta instalarlos y correr Fase 1
+**Estado global:** 🟡 en curso — hook instalado, smoke S3 ✅; falta el test overnight
 
 > Copia en repo del handoff `~/Downloads/handoff-fibonacci-energia.md`.
 > La §9 original (observaciones de perfil) se omite del repo público por privacidad; copia
@@ -30,6 +30,10 @@ batería. Incidente de origen: 2026-09-15 — días en `s2idle` → batería 0 �
 
 Nada del plan nuevo se había ejecutado al cerrar la sesión de voz: ni test de S3, ni
 hibernación, ni drop-ins.
+
+**Smoke local 22-11 17:41:** `deep` entra y sale de S3 (81 s, `PM: suspend entry (deep)` →
+`PM: suspend exit`). El delta de 81 s (0.297 Wh ≈ 13 W) **no es concluyente**: coincide con el
+consumo despierto (~13.8 W) y con el salto del gauge al resumir. Test overnight pendiente.
 
 ## 3 · Qué murió y por qué
 
@@ -64,7 +68,12 @@ systemctl suspend                              # prueba; despertar a mano
 
 - `/sys` = interfaz del kernel (no son archivos en disco).
 - El cambio es **temporal**: un reinicio vuelve a `s2idle`. Es el rollback.
-- Prueba en batería, sin cargador, ~2 h, con trabajo guardado.
+- Prueba en batería, sin cargador, toda la noche (lo que dure el sueño; >8 h posible), con
+  trabajo guardado.
+- **Red de seguridad del test largo:** cargar al 80 %, armar la alarma ACPI `BAT0/alarm` al
+  20 % (1 240 800 µAh), apagar el mouse inalámbrico y desconectar dock/monitores. Si S3
+  fallara y el equipo quedara despierto, el EC despierta al 20 % y UPower apaga al 10 %; no se
+  llega a 0.
 - **No usar `rtcwake`** para el smoke test: escribe directo a `/sys/power/state` y se salta
   los hooks de `systemd-sleep`.
 
@@ -116,9 +125,10 @@ haber una línea `pre` y una `post`. El smoke test no aparece en el analizador (
 
 ## 8 · Próximo paso concreto
 
-1. Instalar el hook (`sudo install`) y hacer el smoke test de 1 min.
-2. Correr la Fase 1: `deep` + 2 h en batería con tapa cerrada.
-3. Analizar el CSV y decidir Fase 2 o quedarse en deep.
+1. ~~Instalar el hook y hacer el smoke test~~ ✅ 22-11 17:39/17:41 (S3 entra/resume).
+2. Cargar al 80 %, armar alarma ACPI al 20 %, apagar mouse, desenchufar y cerrar la tapa.
+   La muestra dura lo que dure el sueño (>8 h posible).
+3. Analizar el CSV en la mañana y decidir Fase 2 o quedarse en deep.
 
 ## 9 · Datos duros
 

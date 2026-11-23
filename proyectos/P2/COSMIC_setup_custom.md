@@ -751,14 +751,15 @@ observado al cargar ≈24 W). El manual Dell solo especifica adaptadores **barri
      (1 h → propuesto 3 h), UPower `CriticalPowerAction=Hibernate`. Con `HibernateDelaySec`, systemd igual
      hiberna antes si dispara la alarma de batería ACPI (`_BTP`): "whichever comes first" — mejor que el
      diseño A puro.
-- **Estado:** S3 test y 4G test **no ejecutados** (diseñado ≠ medido). Decisión 4 G vs 16 G abierta.
+- **Estado:** S3 smoke ✅ 22-11 (entra/resume; 81 s no concluyente por el gauge); test overnight
+  y 4G **no ejecutados**. Decisión 4 G vs 16 G abierta.
   Detalle completo: `inbox/11-10-26_handoff_energia-fibonacci.md`.
 
-**k) Registro automático de consumo — 2026-11-22 (preparado, no instalado).**
+**k) Registro automático de consumo — 2026-11-22 (instalado; test overnight pendiente).**
 
 Hook de `systemd-sleep` + analizador para medir cada cierre de tapa sin cronómetros manuales.
 Scripts canónicos: `proyectos/P2/bat-log.sh` y `proyectos/P2/bat_analyze.py` (validados con
-`bash -n`, `py_compile` y un CSV sintético; **sin `sudo` todavía**).
+`bash -n`, `py_compile` y un CSV sintético; hook instalado 22-11 17:39).
 
 - El hook solo lee sysfs y agrega una línea a `/var/log/bat-sleep.csv`: `epoch, iso, phase,
   action, mem_sleep, energy_uwh, capacity, bat_status, ac`.
@@ -768,9 +769,18 @@ Scripts canónicos: `proyectos/P2/bat-log.sh` y `proyectos/P2/bat_analyze.py` (v
   `suspend-then-hibernate` el hook recibe una sola acción con ese nombre, no dos pares.
 - El analizador empareja `pre`/`post`, descarta sleeps < 10 min, muestras con cargador y
   energía negativa; reporta W y %/h por modo.
-- Instalación pendiente (la corre eldaniels): `sudo install -m 755
-  proyectos/P2/bat-log.sh /usr/lib/systemd/system-sleep/bat-log.sh`. Detalle:
-  `inbox/22-11-26_handoff_energia-fibonacci.md`.
+- **Primer smoke test (22-11 17:41, deep):** entrada y salida de S3 correctas
+  (`PM: suspend entry (deep)` → `PM: suspend exit`, 81 s). El delta de 81 s (0.297 Wh ≈ 13 W)
+  **no es concluyente**: coincide con el consumo despierto (~13.8 W) y con el salto del gauge
+  al resumir; el test overnight dirá. `xhci_hcd 0000:3a:00.0: xHC error in resume` y
+  `cosmic-greeter setuid failed` son **preexistentes** (11 y 31 veces en este boot, también
+  en resumes s2idle), no atribuibles a `deep`.
+- **Red de seguridad del test largo:** cargar al 80 %, alarma ACPI `BAT0/alarm` al 20 %
+  (1 240 800 µAh), mouse inalámbrico apagado y sin dock/monitores. Si S3 fallara y el equipo
+  quedara despierto, el EC despierta al 20 % y UPower apaga al 10 %; no se llega a 0.
+- **Instalado 22-11 17:39** (`sha256 fb70e468…`); falta el test overnight. Instalación:
+  `sudo install -m 755 proyectos/P2/bat-log.sh /usr/lib/systemd/system-sleep/bat-log.sh`.
+  Detalle: `inbox/22-11-26_handoff_energia-fibonacci.md`.
 
 ---
 
