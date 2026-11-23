@@ -2,7 +2,7 @@
 
 **Fecha de corte:** 2026-11-22 · **Herramienta:** sesión de voz con Claude ("Clau") → OpenCode
 **Lente(s):** P2 principal × P8 (Linux/hardware) · P3 de fondo
-**Estado global:** 🟡 en curso — hook instalado, smoke S3 ✅; falta el test overnight
+**Estado global:** ✅ S3 overnight medido (0.88 %/h); umbral de alarma y persistencia diferidos a la campaña
 
 > Copia en repo del handoff `~/Downloads/handoff-fibonacci-energia.md`.
 > La §9 original (observaciones de perfil) se omite del repo público por privacidad; copia
@@ -33,7 +33,17 @@ hibernación, ni drop-ins.
 
 **Smoke local 22-11 17:41:** `deep` entra y sale de S3 (81 s, `PM: suspend entry (deep)` →
 `PM: suspend exit`). El delta de 81 s (0.297 Wh ≈ 13 W) **no es concluyente**: coincide con el
-consumo despierto (~13.8 W) y con el salto del gauge al resumir. Test overnight pendiente.
+consumo despierto (~13.8 W) y con el salto del gauge al resumir.
+
+**Test overnight 22→23-11:** 6 h 50 min (23:26:45 → 06:16:37), 69 → 63 %, **0.88 %/h**
+(~0.41 W por carga; el W del hook 0.604 está inflado por el voltaje de endpoint). vs s2idle
+1.3 %/h: ~31 % menos. Hibernate 4 G descartado con AnonPages 9.6 GiB; 16/32 G solo si se
+quiere conservar la sesión.
+
+**Cierre 23-11:** el umbral de la alarma ACPI (20/15/10) y la persistencia de `deep` quedan
+**diferidos** hasta acumular muestras S3 y describir los patrones de uso diario. El hook
+instalado es **solo logger** (sin alarma armada); UPower sigue en `Auto`. Pendientes en
+`ToDo_global_eldaniels.md` → "CAMPAÑA DE MEDICIÓN ENERGÍA — fibonacci".
 
 ## 3 · Qué murió y por qué
 
@@ -125,10 +135,11 @@ haber una línea `pre` y una `post`. El smoke test no aparece en el analizador (
 
 ## 8 · Próximo paso concreto
 
-1. ~~Instalar el hook y hacer el smoke test~~ ✅ 22-11 17:39/17:41 (S3 entra/resume).
-2. Cargar al 80 %, armar alarma ACPI al 20 %, apagar mouse, desenchufar y cerrar la tapa.
-   La muestra dura lo que dure el sueño (>8 h posible).
-3. Analizar el CSV en la mañana y decidir Fase 2 o quedarse en deep.
+1. ~~Instalar el hook y el smoke test~~ ✅ 22-11 17:39/17:41.
+2. ~~Test overnight~~ ✅ 22→23-11: 6 h 50 min, 0.88 %/h.
+3. **Diferido:** umbral de alarma (20/15/10), persistencia de `deep` y UPower `PowerOff`
+   se deciden con la campaña de muestras + patrones de uso. Mientras tanto: apagar para
+   multi-día. Pendientes en ToDo.
 
 ## 9 · Datos duros
 

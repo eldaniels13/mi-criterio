@@ -789,12 +789,27 @@ DOCUMENTACIÓN PENDIENTE
          4 G (bajar image_size + `resume=UUID=edab6744-…`); (3) solo si no alcanza → shrink
          /home offline → `lv_swap2` 16 G con `resume=UUID`. Detalle:
          inbox/11-10-26_handoff_energia-fibonacci.md
-       · 22-11-26: logger `bat-log.sh` + analizador `bat_analyze.py` en `proyectos/P2/`
-         (hook **instalado** 17:39; smoke test S3 deep 17:41 ✅ entra/resume). Falta
-         test overnight (duración real) + alarma ACPI 20 % y analizar CSV. Detalle:
+       · 22-11-26/23-11: test overnight ✅ 6 h 50 min, 69→63 %, **0.88 %/h** (~0.41 W);
+         vs s2idle 1.3 %/h ≈ 31 % menos. Decisión parcial: deep para tapa + apagar
+         multi-día; hibernate 4 G descartado (AnonPages 9.6 GiB). Umbral de alarma y
+         persistencia **diferidos** a la campaña. Detalle:
          inbox/22-11-26_handoff_energia-fibonacci.md
   [ ]  Hardware: limpieza + pasta térmica (98°C con 45s de carga trivial, margen 2°C real)
   [ ]  Hardware: revisar/reemplazar pila de moneda CMOS **CR-2032** (causa raíz del reset del 15-sep)
+
+
+  CAMPAÑA DE MEDICIÓN ENERGÍA — fibonacci (abierta 23-11-26)
+  ─────────────────────────────────────────────────────────────────
+  [~] Recolectar muestras S3/deep: el hook `bat-log.sh` ya registra cada suspend en
+      /var/log/bat-sleep.csv (instalado 22-11; solo logger, sin alarma ACPI armada).
+      Revisar ~23-12-26 con `python3 proyectos/P2/bat_analyze.py` (%/h).
+  [ ] Sesión de voz: describir patrones de uso diario (tapa, suspend, apagado, deep,
+      carga, uso portátil, mochila) → captura en inbox.
+  [ ] Evaluar viabilidad/conveniencia de mantener el medidor automático vs muestreo manual.
+  [ ] Probar que `BAT0/alarm` despierta de S3 antes de confiar en la alarma.
+  [ ] Decidir umbral de alarma ACPI (20/15/10) con las muestras + patrones de uso.
+  [ ] Decidir política final: persistir deep, UPower `PowerOff`, hibernate 16/32 G o
+      apagado multi-día.
 
 
   USB / ALMACENAMIENTO EXTERNO — DataTraveler (28-09-26)

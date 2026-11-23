@@ -747,22 +747,22 @@ observado al cargar ≈24 W). El manual Dell solo especifica adaptadores **barri
   3. **Fase 3 (solo si la medición lo exige):** shrink offline de `/home` (422.7 G→390 G, mínimo ~160 G) +
      `lvcreate -L 16G -n lv_swap2 vg0` + `mkswap` + `resume=UUID=…` (LV dedicado = la forma más portable:
      el UUID viaja en el volumen, sin offsets frágiles).
-  4. **Política** (tras test): drop-in logind (`HandleLidSwitch=suspend-then-hibernate`), `HibernateDelaySec`
-     (1 h → propuesto 3 h), UPower `CriticalPowerAction=Hibernate`. Con `HibernateDelaySec`, systemd igual
-     hiberna antes si dispara la alarma de batería ACPI (`_BTP`): "whichever comes first" — mejor que el
-     diseño A puro.
-- **Estado:** S3 smoke ✅ 22-11 (entra/resume; 81 s no concluyente por el gauge); test overnight
-  y 4G **no ejecutados**. Decisión 4 G vs 16 G abierta.
+  4. **Política (parcial, ver l):** tapa → `suspend` (`deep`, aún runtime); multi-día →
+     apagar. `suspend-then-hibernate`/UPower `Hibernate` quedan descartados mientras el swap
+     sea 4 G; umbral de alarma y persistencia se deciden con la campaña de muestras.
+- **Estado:** S3 overnight ✅ 22→23-11 (6 h 50 min, 69→63 %, **0.88 %/h ≈ 0.41 W**; ver l).
+  Hibernate 4 G **descartado** con la carga real; 16/32 G queda como Plan C. Umbral de
+  alarma y persistencia **diferidos** a la campaña.
   Detalle completo: `inbox/11-10-26_handoff_energia-fibonacci.md`.
 
-**k) Registro automático de consumo — 2026-11-22 (instalado; test overnight pendiente).**
+**k) Registro automático de consumo — 2026-11-22 (instalado; resultado en l).**
 
 Hook de `systemd-sleep` + analizador para medir cada cierre de tapa sin cronómetros manuales.
 Scripts canónicos: `proyectos/P2/bat-log.sh` y `proyectos/P2/bat_analyze.py` (validados con
 `bash -n`, `py_compile` y un CSV sintético; hook instalado 22-11 17:39).
 
-- El hook solo lee sysfs y agrega una línea a `/var/log/bat-sleep.csv`: `epoch, iso, phase,
-  action, mem_sleep, energy_uwh, capacity, bat_status, ac`.
+- El hook lee sysfs y agrega una línea a `/var/log/bat-sleep.csv`:
+  `epoch, iso, phase, action, mem_sleep, energy_uwh, capacity, bat_status, ac`.
 - `BAT0` de este equipo **no expone `energy_now`**; el hook usa `charge_now × voltage_now`
   (verificado: 3.127 Ah × 7.48 V = 23.39 Wh al 50 %).
 - `systemd-sleep` solo ejecuta `/usr/lib/systemd/system-sleep/` (man verificado). En
@@ -772,15 +772,34 @@ Scripts canónicos: `proyectos/P2/bat-log.sh` y `proyectos/P2/bat_analyze.py` (v
 - **Primer smoke test (22-11 17:41, deep):** entrada y salida de S3 correctas
   (`PM: suspend entry (deep)` → `PM: suspend exit`, 81 s). El delta de 81 s (0.297 Wh ≈ 13 W)
   **no es concluyente**: coincide con el consumo despierto (~13.8 W) y con el salto del gauge
-  al resumir; el test overnight dirá. `xhci_hcd 0000:3a:00.0: xHC error in resume` y
-  `cosmic-greeter setuid failed` son **preexistentes** (11 y 31 veces en este boot, también
-  en resumes s2idle), no atribuibles a `deep`.
-- **Red de seguridad del test largo:** cargar al 80 %, alarma ACPI `BAT0/alarm` al 20 %
-  (1 240 800 µAh), mouse inalámbrico apagado y sin dock/monitores. Si S3 fallara y el equipo
-  quedara despierto, el EC despierta al 20 % y UPower apaga al 10 %; no se llega a 0.
-- **Instalado 22-11 17:39** (`sha256 fb70e468…`); falta el test overnight. Instalación:
-  `sudo install -m 755 proyectos/P2/bat-log.sh /usr/lib/systemd/system-sleep/bat-log.sh`.
-  Detalle: `inbox/22-11-26_handoff_energia-fibonacci.md`.
+  al resumir; el test overnight lo confirmó (ver l). `xhci_hcd 0000:3a:00.0: xHC error in
+  resume` y `cosmic-greeter setuid failed` son **preexistentes** (11 y 31 veces en este boot,
+  también en resumes s2idle), no atribuibles a `deep`.
+- **Alarma ACPI:** **no armada** por ahora. El umbral (20/15/10) se decide tras la campaña
+  de muestras y los patrones de uso (ver l y ToDo). La alarma solo despierta; el apagado lo
+  hace UPower. Es best-effort: hay que probar que el EC despierta de S3.
+- **Instalado 22-11 17:39** (`sha256 fb70e468…`), **solo logger**; sin cambios pendientes de
+  instalación. Detalle: `inbox/22-11-26_handoff_energia-fibonacci.md`.
+
+**l) Resultado del test overnight y decisión diferida — 2026-11-23.**
+
+- **Medición:** 22-11 23:26:45 → 23-11 06:16:37 (6 h 50 min), 69 → 63 %, **0.88 %/h**.
+  El `W` del hook (0.604) está inflado por el voltaje de endpoint (post-resume bajo carga,
+  7.50 V vs ~7.6 V en reposo); por carga, **~0.41 W**. La línea base s2idle era 1.3 %/h
+  (0.60 W): `deep` mejora ~31 %, pero no es cero.
+- **Estado real al cerrar (23-11):** `mem_sleep=[deep]` en runtime (**no persistido**); hook
+  instalado = **solo logger** (sin alarma ACPI; `BAT0/alarm=0`); UPower
+  `CriticalPowerAction=Auto` (apaga al 10 % con userspace). Sin hibernate.
+- **Decisión diferida:** el umbral de la alarma ACPI (20/15/10) y la política de apagado se
+  deciden con la campaña de muestras S3 + los patrones de uso diario (sesión de voz pendiente).
+  La alarma solo **despierta**; el apagado lo hace UPower. Si el EC no despierta, no sirve:
+  hay que probarlo. Candidatos: 20 % conservador (más margen, pero tramo despierto 20→10 %
+  con calor/drenaje en mochila); 15 % compromiso; 10 % sin margen, no recomendado.
+- **Mientras tanto:** multi-día/mochila → **apagar**; no dejarla dormida días. La tapa usa
+  `deep` (runtime) y el logger sigue acumulando muestras.
+- **Datos:** `/var/log/bat-sleep.csv`; revisar ~23-12-26 con
+  `python3 proyectos/P2/bat_analyze.py`. Usar **%/h** como métrica principal.
+- **Pendientes:** ver ToDo "CAMPAÑA DE MEDICIÓN ENERGÍA — fibonacci".
 
 ---
 
