@@ -34,7 +34,10 @@ Procesamiento: semanal o con `/process-inbox`.
 | `10-09-26_handoff_opencode-keybinds.md` | handoff | pendiente (sesión P2×P8: keybinds OpenCode ✅ + consolidación data/config en repo ✅; agentes propios pendientes) |
 | `24-09-26_handoff_wifi_telcel_fibonacci.md` | handoff | incidente cerrado (workaround USB-C) · fusión → `proyectos/P2/COSMIC_setup_custom.md` §11.6 |
 | `11-10-26_handoff_energia-fibonacci.md` | handoff | pendiente (sesión P2×P8: swapfile muerto por contigüidad medida, blocker logind ProtectHome, hallazgo S3 deep; plan mínimo: test S3 + hibernate al lv_swap 4 G) |
+| `22-11-26_handoff_energia-fibonacci.md` | handoff | pendiente (sesión P2×P8: logger systemd-sleep + analizador de consumo en `proyectos/P2/`; hook **instalado**, smoke test S3 deep ✅ entra/resume; falta test de 2 h; corrige el check de `resume` en initramfs) |
 | `22-11-26_handoff_ecosistema-soberano-movil-arch.md` | handoff de investigación | pendiente (P2×P8: arquitectura GrapheneOS + Arch + agentes, hardware y 15 fuentes sin verificar; destino propuesto `proyectos/P2/ecosistema_soberano_movil_escritorio.md`) |
+| `22-11-26_handoff_laptops-arch-ia-local-mx.md` | handoff de investigación | pendiente (P2×P4×P8: guía de laptops Arch+IA local MX, 69 líneas; precios sin fuente ni fecha — verificar antes de decidir; destino propuesto `proyectos/P2/laptops_arch_linux_ia_local_mx.md`) |
+| `22-11-26_captura_modelo-auxiliar-opencode.md` | captura (IA externa) | archivado (fusión → `recursos/opencode_setup_reference.md` §7; residuo verificado `perdida==0`) |
 
 ---
 
@@ -136,7 +139,7 @@ Solo se actualiza cuando cambia identidad, criterio, o stack técnico.
 |---|---|
 | `recursos/` | guías de referencia guardadas (Git, SSH, licencias, Claude Code) |
 | `recursos/MEMORIA-SISTEMA-IA.md` | guía de IA agéntica (reglas de operación para cualquier agente en fibonacci) + migración de la memoria de Claude Code (feedback, proyectos, 50 obs claude-mem, jun 2026) |
-| `recursos/opencode_setup_reference.md` | setup OpenCode: keybinds, agentes (color/descripción), variantes, auto-compactación, consolidación data/config en el repo |
+| `recursos/opencode_setup_reference.md` | setup OpenCode: keybinds, agentes (color/descripción), variantes, auto-compactación, consolidación data/config en el repo, **§7 modelo auxiliar (`/btw`, `/aux`, catálogo verificado)** |
 | `recursos/skills_setup_reference.md` | skills cross-AI vía `npx skills`: layout canónico + symlinks por agente, fuentes, privacidad, caveat de seguridad |
 | `recursos/limpieza_sesiones_claude_code.md` | higiene de máquina: barrido de sesiones vacías de Claude Code en `~/.claude/projects` (dry-run default, excluye observer de claude-mem; hallazgo: no afecta el índice de claude-mem) |
 | `recursos/GUIA_INBOX_CROSS_AI.md` | formato canónico de captura inbox, vendor-neutral |

@@ -790,8 +790,8 @@ DOCUMENTACIÓN PENDIENTE
          /home offline → `lv_swap2` 16 G con `resume=UUID`. Detalle:
          inbox/11-10-26_handoff_energia-fibonacci.md
        · 22-11-26: logger `bat-log.sh` + analizador `bat_analyze.py` en `proyectos/P2/`
-         (validados sin sudo; **no instalados**). Falta `sudo install` + smoke test +
-         Fase 1 (S3 2 h). Detalle: inbox/22-11-26_handoff_energia-fibonacci.md
+         (hook **instalado** 17:39; smoke test S3 deep 17:41 ✅ entra/resume). Falta
+         test de 2 h y analizar CSV. Detalle: inbox/22-11-26_handoff_energia-fibonacci.md
   [ ]  Hardware: limpieza + pasta térmica (98°C con 45s de carga trivial, margen 2°C real)
   [ ]  Hardware: revisar/reemplazar pila de moneda CMOS **CR-2032** (causa raíz del reset del 15-sep)
 
