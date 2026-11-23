@@ -79,10 +79,9 @@ Criterio consolidado por lente. Solo llega aquí lo que ya fue revisado.
 | Archivo | Propósito |
 |---|---|
 | `P4_finanzas_inversiones.txt` | lente principal |
-| `PlantillaFinanzas2026_arquitectura.md` | doc canónico del libro (modelo, invariante, historial) |
-| `audit_finanzas.py` | auditor de conciliación, solo lectura |
-| `contexto_dashboard_claude_web.md` | contexto autocontenido para construir el Dashboard en LibreOffice |
-| `gen_control_viaticos.py` | generador de `Control_Viaticos.xlsx` (viáticos TME, xlsx gitignored) |
+
+Operación y datos del libro (arquitectura, auditor, Dashboard, viáticos): repo privado
+local, no versionado aquí.
 
 ### P5 — Geopolítica y Economía `[latente]`
 | Archivo | Propósito |

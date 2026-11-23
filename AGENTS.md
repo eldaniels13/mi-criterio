@@ -117,8 +117,8 @@ guide: `proyectos/P2/deployment_landing_pages.md`).
 
 ## Privacy / sensitivity (this is a PUBLIC repo)
 
-- Never commit or push credentials or real financial data. `.gitignore` already blocks the
-  known set: `proyectos/P4/*.xlsx` (real finances), Tuya `local_key`/`devices.json`,
+- Never commit or push credentials or real financial data. Real finances live in a separate
+  private repo, not here. `.gitignore` blocks the known set: Tuya `local_key`/`devices.json`,
   `*_privado.txt`, `*_sensible.*`, `*.key`, `.webui_secret_key`, CV drafts. Anonymize as
   `[redactado]` / `Cuenta-1..N` / `~`.
 - Do not push these gitignored local dirs either: `graphify-out/` (mirrors all repo content

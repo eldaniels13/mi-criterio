@@ -383,7 +383,7 @@
   PROYECTOS ACTIVOS
   ─────────────────────────────────────────────────────────────────
   [~]  Terminar CutWindow_2 (nesting engine)
-  [~]  Desarrollar Excel plantilla de finanzas personales
+  [~]  Desarrollar Excel plantilla de finanzas personales (en repo privado local)
   [x]  Migrar de Win11Home a Linux Arch
   [ ]  YAZSARAÍ LANDING PAGE (cliente) — arquitectura diseñada ✅, bloqueado
        por inputs del cliente (zip + acceso dominio). Tracker:

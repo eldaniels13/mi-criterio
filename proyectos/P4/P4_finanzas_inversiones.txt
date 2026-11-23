@@ -3,6 +3,8 @@
 ║     Fuente: proyectos_instrucciones_eldaniels_v2.txt · Mar 2026    ║
 ╚══════════════════════════════════════════════════════════════════════╝
 
+> Operación y datos del libro: repo privado local (no versionado aquí). Este archivo es solo el lente de criterio.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   CONTEXTO DEL USUARIO
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

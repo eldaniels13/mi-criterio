@@ -50,7 +50,7 @@ indentación 4-espacios y coma final en cada entrada.
 | `battery-warn` | Notificación crítica batería ≤5% descargando, loop 60s, un solo aviso por evento |
 | `micled-invert` | Invierte LED `platform::micmute` según mute real (`pactl subscribe`) |
 | `hwinfo` | Snapshot compacto hardware — barras de uso RAM/disco por montaje, aviso térmico ≥85 °C; sin root (DMI vía sysfs). Detalle por DIMM sólo con `sudo` — 2026-08-06 |
-| `open-finanzas` | Lanza LibreOffice sobre finanzas P4, avisa si ya abierto (lock file) — 2026-07-18 |
+| `open-finanzas` | Lanza LibreOffice sobre finanzas del repo privado, avisa si ya abierto (lock file) — 2026-07-18 |
 | `theme-toggle` | Dark/light COSMIC escribiendo `is_dark`; propaga vía portal — 2026-08-07 |
 
 ---
@@ -1009,7 +1009,7 @@ evidencia de que no era configuración local de fibonacci.
 ```
 
 ⚠️ `settings.json` contiene la API key. No existe en `mi-criterio/` y no debe existir jamás —
-mismo trato que los bloqueos de `proyectos/P4/*.xlsx` y Tuya.
+mismo trato que los datos de finanzas (repo privado) y Tuya.
 
 ### 12.4 Uso rápido (referencia viva: `deepcode --help`)
 
@@ -1065,7 +1065,7 @@ Dentro del TUI: `/model` (modelo, thinking, effort), `/plan`, `/resume`, `/fork`
 | `battery-warn` | Aviso crítico batería ≤5 % (autostart) | §2 |
 | `micled-invert` | Invierte LED `micmute` según mute real | §2 |
 | `hwinfo` | Snapshot hardware: RAM/disco/térmico, sin root | §2 |
-| `open-finanzas` | Abre la plantilla de finanzas P4 (detecta lock) | §2 |
+| `open-finanzas` | Abre la plantilla de finanzas del repo privado (detecta lock) | §2 |
 | `open` | Abre archivos/dirs con xdg-open, rutas relativas al cwd (sin args: cwd) | §13.5 |
 | `claude-desktop` | Lanza Claude Desktop | — |
 | `hermes` / `hermes-agent` / `hermes-acp` | Wrappers de Hermes (venv) | — |
