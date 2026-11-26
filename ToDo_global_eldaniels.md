@@ -2,8 +2,10 @@
   TODO GLOBAL UNIFICADO — eldaniels · 2026-03-27
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
-  Actualizado: 2026-11-22 — Batch 2: gate por conversación (fail-closed) +
-           637 parseables · 11 cuarentena · 130 excluidas dominio (ver sección abajo)
+  Actualizado: 2026-11-25 — cuelgue duro 25-11-26 diagnosticado; plan mínimo
+           a evaluar (ver "CUELGUE DURO DE PLATAFORMA — fibonacci")
+           (previo 2026-11-22 — Batch 2: gate por conversación (fail-closed) +
+           637 parseables · 11 cuarentena · 130 excluidas dominio, ver sección abajo)
            (previo 2026-10-11 — cola #2 cerrada; #3 replanteado: swapfile descartado
            por contigüidad medida, blocker logind, hallazgo S3 deep, plan mínimo)
            (previo 2026-10-10 — backup-FAM-32: intento final ejecutado, en espera de FAM-32)
@@ -796,6 +798,41 @@ DOCUMENTACIÓN PENDIENTE
          inbox/22-11-26_handoff_energia-fibonacci.md
   [ ]  Hardware: limpieza + pasta térmica (98°C con 45s de carga trivial, margen 2°C real)
   [ ]  Hardware: revisar/reemplazar pila de moneda CMOS **CR-2032** (causa raíz del reset del 15-sep)
+
+
+  CUELGUE DURO DE PLATAFORMA — fibonacci (diagnóstico 25-11-26, A EVALUAR)
+  ─────────────────────────────────────────────────────────────────
+  Contexto medido: cuelgue total 25-11. Último journal 07:22:14 (poll ollama),
+  sesión OpenCode ociosa (CPU 900 MHz, RAM 6.4/31 G, PSI memoria 0). Corte con
+  botón; arranque 08:25:37 con `recovering journal` (apagado sucio confirmado).
+  UPower: 07:19:29 42 % → 08:25:55 20 % (~9-10 W) ⇒ el equipo estuvo ENCENDIDO y
+  colgado esa hora, no apagado; el instante del apagón forzado no se registra.
+  Alt+SysRq+REISUB no respondió con `kernel.sysrq=1` (activo desde 12-ago) ⇒
+  kernel sin atender IRQ: cuelgue de plataforma, no del compositor.
+  Descartado con evidencia (boot -1): OOM, GPU hang i915, errores NVMe/ATA,
+  eventos térmicos, MCE/EDAC, pressure de memoria. No es la aplicación.
+  Recurrente, no único — 4 terminaciones sucias en ~2.5 meses:
+    · -17  19-sep 13:13  tras suspend fallido (usb3/usb4 error -16)
+    · -10  18-oct 01:04  arranque de greeter tras resume
+    ·  -5  13-nov 02:08  dentro de s2idle (cubierto por la mitigación deep)
+    ·  -1  25-nov 07:22  runtime ocioso (este)
+  → 3 de 4 en suspend/resume o transición gráfica. Sospechosos por orden:
+    firmware (microcódigo / BIOS 1.33.0 de ago-2024) → i915/PSR + C-states →
+    RAM → EC. Agravante no probado: limpieza/pasta pendiente (98 °C a carga
+    trivial, margen 2 °C) y fan a ~3 100 RPM en reposo.
+  [ ]  EVALUAR `intel-ucode`: CPU corre 0xfc; paquete 20261110-1 trae 0x100 para
+       firma 0x806EC (blob extraído y parseado); initramfs SIN blob; kernel
+       avisa `x86/CPU: Running old microcode`. Única acción con evidencia
+       directa del kernel — NO confirma la causa. Coste: 1 paquete + rebuild.
+       Verificación: `revision 0x100` y sin el aviso.
+  [ ]  EVALUAR watchdog de runtime (`RuntimeWatchdogUSec=0` hoy): 30 s ⇒ tras un
+       cuelgue se reinicia solo y conserva el patrón en el journal en vez de
+       perder ~1 h y la evidencia. Contrapartida: reinicio inesperado.
+  [ ]  EVALUAR (solo si reaparece) `i915.enable_psr=0` — una variable a la vez.
+  [ ]  EVALUAR (solo si reaparece) memtest86+ una noche para descartar RAM.
+  [ ]  Verificar BIOS 1.33.0 contra la última de Dell para Latitude 5400
+       (pendiente: no comprobado).
+  [ ]  Registrar la hora al encontrar el equipo colgado, antes de cortar.
 
 
   CAMPAÑA DE MEDICIÓN ENERGÍA — fibonacci (abierta 23-11-26)
