@@ -1,16 +1,37 @@
 #!/bin/bash
-# bat-log.sh - registra energía de batería antes/después de cada sleep.
+# bat-log.sh - logger de consumo + guardia de batería de fibonacci.
 # Destino: /usr/lib/systemd/system-sleep/bat-log.sh (root, 0755).
-# Solo lee sysfs y agrega una línea a un CSV; no toca swap, discos ni firmware.
+#
+# Dos responsabilidades independientes, en este orden:
+#   1. Logger: una línea CSV por fase. Es la fuente de bat_analyze.py.
+#   2. Guardia: en S3 no corre userspace, así que el único actuador posible
+#      dormida es el despertador del EC (BAT0/alarm). Se arma en `pre`.
+#
+# Por qué se re-arma en CADA suspensión: `alarm` es one-shot; el kernel la
+# limpia al disparar. Armarla una sola vez deja las noches siguientes sin red.
+#
+# Invariantes: solo lee sysfs y escribe la alarma; nunca bloquea ni retrasa el
+# sleep. Cualquier fallo se ignora (systemd espera al hook antes de suspender).
 
+GUARD_PCT=10
 LOG=/var/log/bat-sleep.csv
-BAT=/sys/class/power_supply/BAT0
+
+# Auto-descubre la batería en vez de asumir BAT0 (otro hardware, otra ruta).
+BAT=""
+for ps in /sys/class/power_supply/*; do
+    if [ "$(cat "$ps/type" 2>/dev/null)" = "Battery" ]; then
+        BAT=$ps
+        break
+    fi
+done
+[ -n "$BAT" ] || exit 0
 
 case "$1" in
     pre|post) ;;
     *) exit 0 ;;
 esac
 
+# ---- 1. logger ------------------------------------------------------------
 if [ ! -s "$LOG" ]; then
     echo "epoch,iso,phase,action,mem_sleep,energy_uwh,capacity,bat_status,ac" > "$LOG" 2>/dev/null || exit 0
 fi
@@ -37,4 +58,27 @@ for ps in /sys/class/power_supply/*; do
 done
 
 echo "$(date +%s),$(date -Is),$1,$2,$mode,$energy,$capacity,$status,$ac" >> "$LOG" 2>/dev/null || exit 0
+
+# ---- 2. guardia -----------------------------------------------------------
+# La alarma se escribe en la MISMA unidad que *_full: µAh si la batería
+# reporta charge_*, µWh si reporta energy_*. Con la unidad equivocada
+# despertaría al instante o nunca.
+#
+# Con AC conectado no se arma: la batería no baja y el EC no dispararía.
+# Una alarma vieja tampoco es peligrosa con AC (solo dispara al bajar de %).
+arm_alarm() {
+    [ "$ac" = 0 ] || return 0
+    [ -n "$capacity" ] && [ "$capacity" -gt "$GUARD_PCT" ] || return 0
+    local f
+    for f in charge_full energy_full; do
+        [ -r "$BAT/$f" ] || continue
+        echo $(( $(cat "$BAT/$f") * GUARD_PCT / 100 )) > "$BAT/alarm" 2>/dev/null
+        return 0
+    done
+}
+
+case "$1" in
+    pre) arm_alarm ;;
+esac
+
 exit 0

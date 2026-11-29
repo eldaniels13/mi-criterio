@@ -801,6 +801,47 @@ Scripts canónicos: `proyectos/P2/bat-log.sh` y `proyectos/P2/bat_analyze.py` (v
   `python3 proyectos/P2/bat_analyze.py`. Usar **%/h** como métrica principal.
 - **Pendientes:** ver ToDo "CAMPAÑA DE MEDICIÓN ENERGÍA — fibonacci".
 
+**m) Guardia de batería, patrones de uso y aviso del 20 % — 2026-11-29.**
+
+- **Hallazgo que sube la prioridad (no es teórico):** el 28-11 la tapa se cerró a las 05:12 con
+  **10 %** y el equipo despertó solo a las 12:54 con **3 %** — 7 h 42 min por debajo del umbral,
+  sin alarma armada. Fuente: `bat-sleep.csv` (`pre` 05:12:21 → `post` 12:54:01) cruzado con
+  `history-charge` (10 → 3). Es el escenario del 15-sep materializado; no un caso de borde.
+- **Por qué el guardia va en el hook y no en UPower:** en S3 no corre userspace. El único
+  actuador dormida es `BAT0/alarm`, y es **one-shot** (el kernel la limpia al disparar) → se
+  re-arma en cada `pre`, no una sola vez. En 7 días hubo 3 eventos ≤10 % y UPower **nunca**
+  ejecutó una acción crítica (`Execute critical action` ausente en todos los boots); cada
+  evento duró segundos. Con `PercentageAction=10` y `Auto` no es una garantía.
+- **`20/10/10` es inválido:** `UPower.conf` exige orden descendente estricto; con
+  `Critical == Action` hace fallback silencioso a los defaults **20/5/2**. Config válida y
+  vigente: **20/15/10**; falta solo `CriticalPowerAction=PowerOff` explícito (hoy `Auto`, que
+  resuelve a PowerOff porque no hay hibernate, pero no debe depender de eso).
+- **Hook `bat-log.sh` v2 (logger + guardia):** logger intacto; `arm_alarm` en `pre` escribe
+  `alarm = *_full × 10 %` en la **misma unidad** del atributo (`charge_*` → µAh, `energy_*` →
+  µWh) y auto-descubre la batería por `type=Battery` en vez de asumir `BAT0` (hardware futuro).
+  **Fase 2** (`guard_poweroff` en `post`: `systemctl --no-block poweroff` si `ac=0` y
+  `capacity ≤ 10`) queda pendiente de la prueba A. El `--no-block` es obligatorio: el hook
+  corre dentro de `systemd-suspend.service` y esperar el apagado sería un deadlock.
+  Instalación (root): `sudo install -m 755 proyectos/P2/bat-log.sh
+  /usr/lib/systemd/system-sleep/bat-log.sh`.
+- **Prueba A (noche 29-11, pendiente):** alarma manual 1 pp bajo el nivel actual, tapa cerrada.
+  Responde tres cosas: ¿el EC despierta de S3?, ¿el panel enciende con la tapa cerrada?, ¿logind
+  re-suspende al despertar? Si el panel queda negro, el hack de `brightness` se descarta.
+- **`battery-patterns.py`** (`proyectos/P2/`, nuevo): responde "¿cómo uso la batería?" sobre
+  UPower + CSV; `bat_analyze.py` sigue siendo el de "¿cuánto gasta durmiendo?". Clasifica por
+  pendiente (dormida ≤2 %/h, despierta ≥8 %/h) y las ventanas del hook mandan sobre la
+  heurística. Sin dependencias duras; `--plot` usa matplotlib y cae a texto si falta.
+  Semana 22–29-11: **14.8 h/día dormida · 3.7 h/día despierta · 5.2 h/día en AC**, y 3 eventos
+  ≤10 %. Retención de UPower: ventana corta (~7 días / ~1000 muestras) → `--archive` para
+  conservar. Extensible por registro `ANALYZERS` (contrato en el docstring).
+- **Aviso del 20 % perdido al arrancar:** `cosmic-notifications` no expone `.service` de D-Bus
+  (no es activable), así que `notify-send` falla si el daemon no está en el bus todavía.
+  `battery-alert.sh` reintenta hasta 10×1 s (portable a otro DE). El autostart del 5 % se
+  mantiene como segunda alerta.
+- **Decisión cerrada (Q9):** la hibernación **sale de alcance**. El usuario prefiere apagado
+  limpio antes que conservar la sesión. Se retira el Plan C (shrink de `/home` + `lv_swap2`
+  16 G + `resume=`), y la recuperación barata de sesión es `tmux` + resurrect.
+
 ---
 
 **Regla de mantenimiento:** cualquier hallazgo nuevo sobre config COSMIC (atajo, script, panel,

@@ -444,6 +444,9 @@ DOCUMENTACIÓN PENDIENTE
   [ ] Docstring en perfil_maestro.txt para mencionar cross-AI capability
   [ ] Crear shortcut/alias para copiar guide cuando se abre nueva sesión ChatGPT
   [ ] Documentar las 356 convs ChatGPT + 121 DeepSeek como fuentes de esta arquitectura
+  [ ] Proyecto modo voz propio: push-to-talk con botón, transcripción de calidad y TTS que
+      lea la respuesta completa (referencia: app DeepSeek). Motivo: la transcripción de la
+      sesión de voz del 25-11 fue deficiente y truncó respuestas.
 
   P6 VIDA PERSONAL / ADMIN / POSGRADO Y EMPLEO
   ─────────────────────────────────────────────────────────────────
@@ -837,16 +840,26 @@ DOCUMENTACIÓN PENDIENTE
 
   CAMPAÑA DE MEDICIÓN ENERGÍA — fibonacci (abierta 23-11-26)
   ─────────────────────────────────────────────────────────────────
-  [~] Recolectar muestras S3/deep: el hook `bat-log.sh` ya registra cada suspend en
-      /var/log/bat-sleep.csv (instalado 22-11; solo logger, sin alarma ACPI armada).
-      Revisar ~23-12-26 con `python3 proyectos/P2/bat_analyze.py` (%/h).
-  [ ] Sesión de voz: describir patrones de uso diario (tapa, suspend, apagado, deep,
-      carga, uso portátil, mochila) → captura en inbox.
-  [ ] Evaluar viabilidad/conveniencia de mantener el medidor automático vs muestreo manual.
-  [ ] Probar que `BAT0/alarm` despierta de S3 antes de confiar en la alarma.
-  [ ] Decidir umbral de alarma ACPI (20/15/10) con las muestras + patrones de uso.
-  [ ] Decidir política final: persistir deep, UPower `PowerOff`, hibernate 16/32 G o
-      apagado multi-día.
+  [x] Sesión de voz + captura de patrones de uso (25-11) →
+      inbox/25-11-26_captura_patrones-uso-energia.md
+      · Q7–Q10 respondidas en voz; Q1–Q6 sin transcripción, completadas por chat 29-11.
+  [x] Medidor automático: se mantiene. n=8 muestras deep, mediana 0.92 %/h; es la única
+      fuente de sueño exacta y su coste es una línea de CSV por suspensión.
+  [x] battery-patterns.py: patrones de uso sobre UPower + CSV (22–29-11: 14.8 h/día
+      dormida, 3.7 h/día despierta, 5.2 h/día en AC; 3 eventos ≤10 %).
+  [x] Decisión: sin hibernate. Q9 → apagado limpio > conservar sesión. Plan C
+      (shrink /home + lv_swap2 16 G + resume=) RETIRADO. Recuperación: tmux + resurrect.
+  [x] Fix aviso del 20 % perdido al arrancar (reintento notify-send; autostart 5 % se queda).
+  [ ] Instalar hook v2 con `arm_alarm` (bloque sudo; script en proyectos/P2/bat-log.sh).
+  [ ] Prueba A (noche): `BAT0/alarm` despierta de S3 + ¿panel enciende con tapa cerrada?
+      + ¿logind re-suspende? Alarma manual 1 pp bajo el nivel actual, tapa cerrada.
+  [ ] Prueba B: `guard_poweroff` end-to-end (fase 2 del hook, tras A).
+  [ ] UPower: `CriticalPowerAction=PowerOff` explícito (20/15/10 ya vigente).
+  [ ] Probar resume con dock. Si las pantallas no vuelven solas → `HandleLidSwitchDocked=
+      suspend` + drm-reprobe automático en `post` (solo si la prueba lo exige).
+  [ ] Evaluar `brightness` en el guard (solo si el panel SÍ enciende con tapa cerrada).
+  [ ] Revisar ~23-12-26 con `python3 proyectos/P2/battery-patterns.py --plot`.
+
 
 
   USB / ALMACENAMIENTO EXTERNO — DataTraveler (28-09-26)
