@@ -850,14 +850,30 @@ DOCUMENTACIÓN PENDIENTE
   [x] Decisión: sin hibernate. Q9 → apagado limpio > conservar sesión. Plan C
       (shrink /home + lv_swap2 16 G + resume=) RETIRADO. Recuperación: tmux + resurrect.
   [x] Fix aviso del 20 % perdido al arrancar (reintento notify-send; autostart 5 % se queda).
-  [ ] Instalar hook v2 con `arm_alarm` (bloque sudo; script en proyectos/P2/bat-log.sh).
-  [ ] Prueba A (noche): `BAT0/alarm` despierta de S3 + ¿panel enciende con tapa cerrada?
-      + ¿logind re-suspende? Alarma manual 1 pp bajo el nivel actual, tapa cerrada.
-  [ ] Prueba B: `guard_poweroff` end-to-end (fase 2 del hook, tras A).
-  [ ] UPower: `CriticalPowerAction=PowerOff` explícito (20/15/10 ya vigente).
-  [ ] Probar resume con dock. Si las pantallas no vuelven solas → `HandleLidSwitchDocked=
-      suspend` + drm-reprobe automático en `post` (solo si la prueba lo exige).
+  [x] Prueba A (29-11): `BAT0/alarm` **NO despierta de S3** — cruzó 58→55 % dormida sin
+      despertar y el atributo no se limpió. El actuador dormida es el RTC, no la alarma ACPI.
+  [x] Guardia despierta v2: gracia de 3 min tras arranque + tendencia a ≤7 % (cargador débil).
+      Probada con árbol falso (`DRY_RUN`): baja→apaga, plana→espera, sube→no apaga.
+  [x] Instalar hook v3 "correa corta" (RTC +1 h bajo el piso 20 %) — instalado y probado 29-11.
+  [x] T1: el RTC despierta de S3 (latencia 3–16 s tras la hora armada).
+  [x] T2: correa vencida con tapa cerrada → apagado limpio. Tres pasadas: 58, 55 y 52 %.
+  [x] T3: volver antes de la correa → no apaga y limpia el RTC (`lid=open expired=no`).
+  [x] Bug corregido: `/proc/acpi/button/lid` reporta `open` al reanudar → el `post` no apagaba
+      y logind re-suspendía a los 27 s. Ahora la tapa se lee de logind (`busctl … LidClosed`)
+      y el apagado se encola con `systemd-run` fuera de `systemd-suspend.service`.
+  [x] Restaurar hook canónico en `/usr/lib` (sha 8f9338bb…, GUARD_PCT=20, LEASH_S=3600).
+  [x] UPower: `CriticalPowerAction=PowerOff` explícito (20/15/10 vigente).
+  [x] T4: enchufar con la tapa cerrada mientras duerme → re-suspende. Evidencia 29-11:
+      `post` 22:04:45 (ac=1, tapa cerrada) → `pre` 22:04:48 (3 s) → sigue dormida.
+  [x] Inhibir el apagado automático con monitor externo conectado (gauge no confiable bajo
+      carga: 42→7 % en 90 s a 39 W al conectar el dock UGREEN, 29-11 21:34). Implementado en
+      hook (`docked()` no arma correa) y watcher (avisa, no apaga); rama probada con árbol falso.
+  [x] Probar resume con dock: suspender con DP-3/DP-4 conectados y despertar → sin errores de
+      `cosmic-comp` en el journal y conectores siguen `connected`. No hace falta re-probe
+      automático (confirmar visualmente que volvió la imagen).
+  [ ] Restaurar hook canónico en `/usr/lib` tras T4 (GUARD_PCT=20, LEASH_S=3600).
   [ ] Evaluar `brightness` en el guard (solo si el panel SÍ enciende con tapa cerrada).
+  [ ] Investigar caída 76→59 % en 18 min (29-11 ~20:00) — mismo patrón de gauge bajo carga.
   [ ] Revisar ~23-12-26 con `python3 proyectos/P2/battery-patterns.py --plot`.
 
 

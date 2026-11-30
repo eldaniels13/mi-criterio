@@ -807,26 +807,36 @@ Scripts canónicos: `proyectos/P2/bat-log.sh` y `proyectos/P2/bat_analyze.py` (v
   **10 %** y el equipo despertó solo a las 12:54 con **3 %** — 7 h 42 min por debajo del umbral,
   sin alarma armada. Fuente: `bat-sleep.csv` (`pre` 05:12:21 → `post` 12:54:01) cruzado con
   `history-charge` (10 → 3). Es el escenario del 15-sep materializado; no un caso de borde.
-- **Por qué el guardia va en el hook y no en UPower:** en S3 no corre userspace. El único
-  actuador dormida es `BAT0/alarm`, y es **one-shot** (el kernel la limpia al disparar) → se
-  re-arma en cada `pre`, no una sola vez. En 7 días hubo 3 eventos ≤10 % y UPower **nunca**
-  ejecutó una acción crítica (`Execute critical action` ausente en todos los boots); cada
-  evento duró segundos. Con `PercentageAction=10` y `Auto` no es una garantía.
+- **Por qué el guardia vive en el hook y no en UPower:** en S3 no corre userspace. En 7 días
+  hubo 3 eventos ≤10 % y UPower **nunca** ejecutó una acción crítica (`Execute critical
+  action` ausente en todos los boots); cada evento duró segundos. Con `PercentageAction=10` y
+  `Auto` no es una garantía.
+- **La alarma ACPI de batería NO despierta de S3 — probado 29-11.** Se armó `BAT0/alarm` a
+  3 598 000 µAh (58 %) con la tapa cerrada y la batería cruzó 58 → 55 en 3 h 36 min **sin
+  despertar**; el atributo siguió en su valor (el kernel/EC nunca lo evaluó). El único actuador
+  real en S3 es el **RTC del chipset**. El botón de la alarma era una hipótesis; ahora está
+  refutada con evidencia.
 - **`20/10/10` es inválido:** `UPower.conf` exige orden descendente estricto; con
   `Critical == Action` hace fallback silencioso a los defaults **20/5/2**. Config válida y
   vigente: **20/15/10**; falta solo `CriticalPowerAction=PowerOff` explícito (hoy `Auto`, que
   resuelve a PowerOff porque no hay hibernate, pero no debe depender de eso).
-- **Hook `bat-log.sh` v2 (logger + guardia):** logger intacto; `arm_alarm` en `pre` escribe
-  `alarm = *_full × 10 %` en la **misma unidad** del atributo (`charge_*` → µAh, `energy_*` →
-  µWh) y auto-descubre la batería por `type=Battery` en vez de asumir `BAT0` (hardware futuro).
-  **Fase 2** (`guard_poweroff` en `post`: `systemctl --no-block poweroff` si `ac=0` y
-  `capacity ≤ 10`) queda pendiente de la prueba A. El `--no-block` es obligatorio: el hook
-  corre dentro de `systemd-suspend.service` y esperar el apagado sería un deadlock.
-  Instalación (root): `sudo install -m 755 proyectos/P2/bat-log.sh
+- **Hook `bat-log.sh` v3 — "correa corta" (diseñado 29-11; pruebas pendientes):** logger
+  intacto. Si la tapa se cierra con `AC online = 0` (no `status`) y `capacity ≤ 20`, `pre` arma
+  `wakealarm = now + 1 h` y guarda el epoch en `/run/bat-guard.rtc`. En `post`: si la tapa sigue
+  cerrada y la correa venció → `systemctl --no-block poweroff`; si la tapa sigue cerrada por
+  cualquier otro motivo (despertar espurio) o se enchufó mientras dormía → re-suspende con una
+  unidad transitoria (`systemctl suspend` directo no sirve: `systemd-suspend.service` sigue
+  activo y el job se ignora); si la tapa se abrió → limpia el RTC y sigue normal. La correa solo
+  se arma bajo el piso: desde 20 % hay 12 h hasta el 10 % a 0.83 %/h y el sueño más largo
+  registrado es 7.7 h. `BAT0/alarm` eliminado del hook. Auto-descubre la batería por
+  `type=Battery`. Instalación (root): `sudo install -m 755 proyectos/P2/bat-log.sh
   /usr/lib/systemd/system-sleep/bat-log.sh`.
-- **Prueba A (noche 29-11, pendiente):** alarma manual 1 pp bajo el nivel actual, tapa cerrada.
-  Responde tres cosas: ¿el EC despierta de S3?, ¿el panel enciende con la tapa cerrada?, ¿logind
-  re-suspende al despertar? Si el panel queda negro, el hack de `brightness` se descarta.
+- **Guardia despierta (`battery-alert.sh`, 29-11):** a ≤7 % no decide por `status` (un cargador
+  débil reporta `Charging` con consumo neto negativo): abre una ventana de 3 min y **apaga
+  limpio solo si la capacidad bajó**; plana no apaga (cargador lento) y subiendo reinicia la
+  ventana. Gracia de 3 min tras el arranque (`uptime < 180`) para no entrar en bucle
+  apagón → enciendes → apagón. `BAT`/`DRY_RUN`/`LOOP_S` permiten probarla con un árbol falso en
+  `/tmp` sin sonar en la sesión real.
 - **`battery-patterns.py`** (`proyectos/P2/`, nuevo): responde "¿cómo uso la batería?" sobre
   UPower + CSV; `bat_analyze.py` sigue siendo el de "¿cuánto gasta durmiendo?". Clasifica por
   pendiente (dormida ≤2 %/h, despierta ≥8 %/h) y las ventanas del hook mandan sobre la
@@ -841,6 +851,45 @@ Scripts canónicos: `proyectos/P2/bat-log.sh` y `proyectos/P2/bat_analyze.py` (v
 - **Decisión cerrada (Q9):** la hibernación **sale de alcance**. El usuario prefiere apagado
   limpio antes que conservar la sesión. Se retira el Plan C (shrink de `/home` + `lv_swap2`
   16 G + `resume=`), y la recuperación barata de sesión es `tmux` + resurrect.
+
+**n) Comportamiento de energía de fibonacci — vigente 2026-11-29.**
+
+Tabla de lo que hace el equipo en cada situación. Todas las filas están medidas en hardware
+salvo donde se indica.
+
+| Situación | Condición exacta | Qué hace |
+|---|---|---|
+| Uso normal | cualquier nivel | Sin intervención |
+| Tapa cerrada, con cargador | `AC online = 1` | Suspende en `deep`, sin correa |
+| Tapa cerrada, batería ≥20 % | `AC=0`, `cap > 20` | Suspende en `deep`, sin correa |
+| Tapa cerrada, batería <20 % | `AC=0`, `cap ≤ 20` | Suspende **+ RTC a 1 h** |
+| … y vuelves antes de la hora | tapa abierta al despertar | Cancela el RTC, sigue normal |
+| … y no vuelves | tapa cerrada a la hora | **Apagado limpio** (unidad transitoria) |
+| Te olvidaste de apagar y enchufaste dormida | `AC=1` a la hora | Despierta, ve cargador y **vuelve a dormir** |
+| Despierta con batería ≤7 % | tendencia de 3 min | Apaga si la capacidad **bajó**; plana o subiendo, espera |
+| Recién arrancado | `uptime < 180 s` | Nunca apaga (solo notifica); evita el bucle |
+| Nivel 20 % | — | Aviso normal |
+| Nivel 10 % | — | Aviso crítico |
+| Nivel 10 %, uso despierto | `CAP ≤ 10` | UPower `PowerOff` (20/15/10) |
+| Tapa cerrada **con dock** | monitor externo conectado | **No suspende** (`HandleLidSwitchDocked=ignore`, default) |
+| Batería ≤7 % con monitor externo | dock conectado | **Avisa, no apaga** (gauge no confiable bajo carga) |
+
+**Evidencia de las pruebas (29-11):** RTC despierta de S3 (latencia 3–16 s tras la hora armada);
+correa vencida con tapa cerrada → apagado limpio en 3 pasadas (58 %, 55 %, 52 %); volver antes →
+no apaga y limpia el RTC (`bat-guard: lid=open expired=no`); enchufar con la tapa cerrada
+mientras duerme → re-suspende sola a los 3 s (`post` ac=1 → `pre`). Se corrigió en el camino un
+bug real: `/proc/acpi/button/lid` reporta `open` al reanudar, así que el `post` no apagaba y
+`logind` re-suspendía a los 27 s; ahora la tapa se lee de `logind` (`busctl … LidClosed`) y el
+apagado se encola con `systemd-run` fuera de `systemd-suspend.service`.
+
+**[!] Límite medido: el gauge no es confiable bajo carga alta.** El 29-11, al conectar el dock
+UGREEN en batería (dos DP + Ethernet + audio), el consumo saltó de 13 a **39 W** y el SoC
+reportado cayó **42 % → 7 % en 90 s** (UPower: 21:33:08 → 21:34:38). La energía real perdida en
+ese lapso es ~1 Wh (~2 pp): es un colapso del estimador por caída de voltaje, no un drenaje.
+Consecuencia: (a) el watcher despierto podría apagar por falso positivo si se trabaja en batería
+con dock y el gauge se hunde; (b) la correa de tapa no se dispara en ese escenario porque con
+dock la tapa no suspende. **Implementado 29-11:** con monitor externo conectado, el hook no arma
+correa (`docked()`) y el watcher solo avisa, no apaga (escenario atendido, en escritorio).
 
 ---
 
