@@ -330,6 +330,9 @@
   [x]  zsh + starship                                     → hardware real
   [x]  Thunar                                             pacman -S thunar
   [x]  Timeshift                                          yay -S timeshift
+  [ ]  xdg-dbus-proxy                                      pacman -S xdg-dbus-proxy
+       · firejail lo necesita para el filtrado D-Bus; hoy degrada a "allow" en Firefox
+         (visto 29-11 al abrir la gráfica). Aviso: "To enable DBus filtering, install..."
 
 
   CAD Y DISEÑO
@@ -869,8 +872,12 @@ DOCUMENTACIÓN PENDIENTE
       carga: 42→7 % en 90 s a 39 W al conectar el dock UGREEN, 29-11 21:34). Implementado en
       hook (`docked()` no arma correa) y watcher (avisa, no apaga); rama probada con árbol falso.
   [x] Probar resume con dock: suspender con DP-3/DP-4 conectados y despertar → sin errores de
-      `cosmic-comp` en el journal y conectores siguen `connected`. No hace falta re-probe
-      automático (confirmar visualmente que volvió la imagen).
+      `cosmic-comp` en el journal y conectores siguen `connected`. **Confirmado visualmente
+      29-11 21:59: la imagen vuelve sin `Super+Shift+R`**; la tecla queda como respaldo, no
+      como rutina.
+  [ ] Mejora del analizador `battery-patterns.py`: anotar cada evento ≤10 % con la potencia
+      media del momento, para separar descarga real de colapso de gauge (caso 29-11 21:34:
+      42→7 % a 39 W al conectar el dock). Hoy el reporte de `risk` los cuenta igual.
   [ ] Restaurar hook canónico en `/usr/lib` tras T4 (GUARD_PCT=20, LEASH_S=3600).
   [ ] Evaluar `brightness` en el guard (solo si el panel SÍ enciende con tapa cerrada).
   [ ] Investigar caída 76→59 % en 18 min (29-11 ~20:00) — mismo patrón de gauge bajo carga.

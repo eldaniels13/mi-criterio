@@ -882,6 +882,13 @@ bug real: `/proc/acpi/button/lid` reporta `open` al reanudar, así que el `post`
 `logind` re-suspendía a los 27 s; ahora la tapa se lee de `logind` (`busctl … LidClosed`) y el
 apagado se encola con `systemd-run` fuera de `systemd-suspend.service`.
 
+Resume con dock (29-11 21:59): suspender con DP-3/DP-4 conectados y despertar devuelve la imagen
+**sin** `Super+Shift+R` y sin errores de `cosmic-comp`; la tecla queda como respaldo, no como
+rutina.
+
+Pendiente conocido del analizador: `battery-patterns.py` cuenta igual una descarga real y un
+colapso de gauge (caso 29-11 21:34: 42→7 % a 39 W al conectar el dock). Mejora anotada en ToDo.
+
 **[!] Límite medido: el gauge no es confiable bajo carga alta.** El 29-11, al conectar el dock
 UGREEN en batería (dos DP + Ethernet + audio), el consumo saltó de 13 a **39 W** y el SoC
 reportado cayó **42 % → 7 % en 90 s** (UPower: 21:33:08 → 21:34:38). La energía real perdida en
