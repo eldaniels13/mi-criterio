@@ -784,6 +784,10 @@ DOCUMENTACIÓN PENDIENTE
   [x]  tlp + tlp-rdw removidos (`pacman -Rns`; conflicto con power-profiles-daemon resuelto)
   [x]  BIOS (físico): Custom 50/80 + Storage=AHCI + fecha/hora — verificado 27-09 contra el sistema
        (sysfs start=50/end=80 y batería detenida en 80%; `lspci` SATA [AHCI Mode]; RTC/NTP OK)
+  [x]  Bloque 4 (05-12): lectura BIOS en vivo → Custom/Disabled/50/80 (intacto).
+       Descarta pérdida de setting (pila CMOS). La violación del 30-11 (67→100 % en
+       91 s) fue override temporal del EC tras el colapso de gauge del 29-11
+       (relearn). Hipótesis 1 confirmada.
   [x]  Drenaje s2idle medido 27-09: 38→35 % en 2 h 21 min = 0.60 W ≈ 1.3 %/h ≈ 10 % en 8 h
   [~]  Tapa: implementar suspend → hibernate (systemd 262) — plan REPLANTEADO 11-10-26:
        · Swapfile **descartado con datos**: `e2freefrag` 11-10-26 → lv_home `Max. free extent`
@@ -806,7 +810,7 @@ DOCUMENTACIÓN PENDIENTE
   [ ]  Hardware: revisar/reemplazar pila de moneda CMOS **CR-2032** (causa raíz del reset del 15-sep)
 
 
-  CUELGUE DURO DE PLATAFORMA — fibonacci (diagnóstico 25-11-26, A EVALUAR)
+  CUELGUE DURO DE PLATAFORMA — fibonacci (diagnóstico 25-11-26, MITIGADO 05-12-26)
   ─────────────────────────────────────────────────────────────────
   Contexto medido: cuelgue total 25-11. Último journal 07:22:14 (poll ollama),
   sesión OpenCode ociosa (CPU 900 MHz, RAM 6.4/31 G, PSI memoria 0). Corte con
@@ -821,23 +825,48 @@ DOCUMENTACIÓN PENDIENTE
     · -17  19-sep 13:13  tras suspend fallido (usb3/usb4 error -16)
     · -10  18-oct 01:04  arranque de greeter tras resume
     ·  -5  13-nov 02:08  dentro de s2idle (cubierto por la mitigación deep)
-    ·  -1  25-nov 07:22  runtime ocioso (este)
+    ·  -1  25-nov 07:22  runtime ocioso
+    ·  +   05-dic 13:02  runtime (watchdog auto-reboot en ~30 s; fsck limpió
+          inodo huérfano uid=0). Cuelgue duro #5 — watchdog VALIDADO.
   → 3 de 4 en suspend/resume o transición gráfica. Sospechosos por orden:
     firmware (microcódigo / BIOS 1.33.0 de ago-2024) → i915/PSR + C-states →
     RAM → EC. Agravante no probado: limpieza/pasta pendiente (98 °C a carga
     trivial, margen 2 °C) y fan a ~3 100 RPM en reposo.
-  [ ]  EVALUAR `intel-ucode`: CPU corre 0xfc; paquete 20261110-1 trae 0x100 para
-       firma 0x806EC (blob extraído y parseado); initramfs SIN blob; kernel
-       avisa `x86/CPU: Running old microcode`. Única acción con evidencia
-       directa del kernel — NO confirma la causa. Coste: 1 paquete + rebuild.
-       Verificación: `revision 0x100` y sin el aviso.
-  [ ]  EVALUAR watchdog de runtime (`RuntimeWatchdogUSec=0` hoy): 30 s ⇒ tras un
-       cuelgue se reinicia solo y conserva el patrón en el journal en vez de
-       perder ~1 h y la evidencia. Contrapartida: reinicio inesperado.
+  [x]  `intel-ucode` 20261110-1 instalado 05-12-26: `microcode: Updated early from 0xfc
+       to 0x100`; `Running old microcode` = 0 avisos (verificado boot 0 12:36:42).
+       · NO previno el cuelgue del 05-12 13:02 (kernel muerto, sin log) —
+         la causa sigue sin identificar. Prevención instalada, no validada.
+       · Verificación post-reboot: `grep microcode /proc/cpuinfo` → 0x100. OK.
+  [x]  Watchdog de runtime 30 s activo 05-12-26: `RuntimeWatchdogSec=30s` en
+       `/etc/systemd/system.conf.d/runtime-watchdog.conf`; hardware `intel_oc_wdt`
+       (`/dev/watchdog0`); `busctl … RuntimeWatchdogUSec` = t 30000000.
+       · VALIDADO en incidente real 05-12 13:02:23: kernel muerto → watchdog
+         disparó ~30 s después → reboot automático 13:03:30 (67 s total).
+         Antes: colgado indefinidamente. Ahora: acotado y con patrón preservado.
+       · Contrapartida aceptada: reinicio inesperado (sigue siendo corte sucio).
+       · Caveat: si el lockup es total de PCH/EC, el watchdog puede no disparar.
+  [x]  Persistencia deep (05-12-26): `echo deep | sudo tee /sys/power/mem_sleep`
+       + `/etc/tmpfiles.d/mem-sleep-deep.conf` (`w /sys/power/mem_sleep - - - - deep`).
+       Verificado post-reboot: `mem_sleep` = `s2idle [deep]` (persistencia probada).
+       Cierra la regresión del 01-12 (reboot revirtió a `[s2idle]`).
   [ ]  EVALUAR (solo si reaparece) `i915.enable_psr=0` — una variable a la vez.
   [ ]  EVALUAR (solo si reaparece) memtest86+ una noche para descartar RAM.
   [ ]  Verificar BIOS 1.33.0 contra la última de Dell para Latitude 5400
        (pendiente: no comprobado).
+
+  INCIDENTE 05-12-26 13:02:23 (watchdog auto-reboot — primer incidente post-mitigación)
+  ─────────────────────────────────────────────────────────────────
+  · Boot -1: journal termina 13:02:23 (poll ollama), sin shutdown target, sin
+    SIGTERM, sin "Journal stopped" → cuelgue duro de plataforma (kernel muerto).
+  · Sin errores previos: no xHCI/TBT, no typec, no i915 hang, no MCE, no OOM,
+    no térmicos. Mismo patrón que 25-nov y 01-dic.
+  · Watchdog intel_oc_wdt disparó ~30 s después → reboot 13:03:30 (67 s total).
+    fsck recuperó journal + limpió inodo huérfano (uid=0, mode=0100644, 225951 B).
+  · NO fue SysRq-B: no hay sysrq en el journal; el usuario no presionó B.
+  · Medidas vigentes: microcódigo 0x100, deep persistido, watchdog 30 s,
+    límite carga 80 % ([Custom], BIOS intacto verificado 05-12 bloque 4).
+    Ninguna previno el cuelgue; el watchdog lo contuvo.
+  · Próximo paso: i915.enable_psr=0 (una variable) o memtest86+ una noche.
   [ ]  Registrar la hora al encontrar el equipo colgado, antes de cortar.
 
 
