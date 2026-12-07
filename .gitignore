@@ -134,3 +134,7 @@ graphify-out/
 # Documentos personales sensibles (contratos, cartas)
 inbox/*.pdf
 proyectos/P6/cv/CoverLetter_*.pdf
+
+# Hojas de cálculo: pueden llevar datos financieros o de clientes. El gate de
+# push (`auditar_pre_push.sh`) exige esta entrada para no versionarlas.
+*.xlsx

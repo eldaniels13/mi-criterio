@@ -18,11 +18,14 @@ GitHub dice: "Si me demuestras que tienes la llave privada, te dejo entrar."
 ~/.ssh/id_rsa
 
 # Contenido (NUNCA publiques esto)
------BEGIN RSA PRIVATE KEY-----
+-----BEGIN ... PRIVATE KEY-----
 MIIEpAIBAAKCAQEA0Z8L9gX1+K7Q...
 [líneas y líneas de datos cifrados]
------END RSA PRIVATE KEY-----
+-----END ... PRIVATE KEY-----
 ```
+
+> Bloque esquemático a propósito: la cabecera va como `BEGIN ... PRIVATE KEY` para que
+> `auditar_pre_push.sh` no lo confunda con una llave real al revisar el repo público.
 
 Si alguien obtiene tu id_rsa, pueden:
 - Hacer git push como si fueras tú

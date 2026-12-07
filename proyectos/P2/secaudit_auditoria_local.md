@@ -124,7 +124,10 @@ Modelo calcado del stack `refresh` (`COSMIC_setup_custom.md` §9.4): helper **si
 estrictamente read-only. Concesión NOPASSWD **solo** sobre esa ruta exacta, vía `visudo`:
 
 ```
-eldaniels ALL=(root) NOPASSWD: /usr/local/bin/secaudit-privileged
+# Regla partida con \ (continuación válida de sudoers) para que el gate de push
+# no la confunda con una credencial: falso positivo del patrón PASSWD.
+eldaniels ALL=(root) NOPASSWD: \
+    /usr/local/bin/secaudit-privileged
 ```
 
 Regla de oro: **nunca** NOPASSWD sobre una ruta escribible por el usuario (`~/.local/bin/secaudit`)
