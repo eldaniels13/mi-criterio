@@ -806,7 +806,8 @@ DOCUMENTACIÓN PENDIENTE
          multi-día; hibernate 4 G descartado (AnonPages 9.6 GiB). Umbral de alarma y
          persistencia **diferidos** a la campaña. Detalle:
          inbox/22-11-26_handoff_energia-fibonacci.md
-  [ ]  Hardware: limpieza + pasta térmica (98°C con 45s de carga trivial, margen 2°C real)
+  [ ]  Hardware: limpieza + pasta térmica (06-12: 98–100 °C con carga 0.5 en
+       `performance`; 60–68 °C en `power-saver`; meta post-mantenimiento 45–55 °C)
   [ ]  Hardware: revisar/reemplazar pila de moneda CMOS **CR-2032** (causa raíz del reset del 15-sep)
 
 
@@ -821,17 +822,19 @@ DOCUMENTACIÓN PENDIENTE
   kernel sin atender IRQ: cuelgue de plataforma, no del compositor.
   Descartado con evidencia (boot -1): OOM, GPU hang i915, errores NVMe/ATA,
   eventos térmicos, MCE/EDAC, pressure de memoria. No es la aplicación.
-  Recurrente, no único — 4 terminaciones sucias en ~2.5 meses:
+  Recurrente, no único — 6 terminaciones sucias en ~2.5 meses:
     · -17  19-sep 13:13  tras suspend fallido (usb3/usb4 error -16)
     · -10  18-oct 01:04  arranque de greeter tras resume
     ·  -5  13-nov 02:08  dentro de s2idle (cubierto por la mitigación deep)
     ·  -1  25-nov 07:22  runtime ocioso
     ·  +   05-dic 13:02  runtime (watchdog auto-reboot en ~30 s; fsck limpió
           inodo huérfano uid=0). Cuelgue duro #5 — watchdog VALIDADO.
-  → 3 de 4 en suspend/resume o transición gráfica. Sospechosos por orden:
-    firmware (microcódigo / BIOS 1.33.0 de ago-2024) → i915/PSR + C-states →
-    RAM → EC. Agravante no probado: limpieza/pasta pendiente (98 °C a carga
-    trivial, margen 2 °C) y fan a ~3 100 RPM en reposo.
+    ·  +   06-dic 22:10  runtime con dock, segundos tras transición de perfil
+          EN CALIENTE (98–100 °C). Watchdog auto-reboot. Cuelgue duro #6.
+  → 3 de 6 en suspend/resume o transición gráfica; 3 en reposo (25-nov,
+    01-dic, 06-dic). Cerrados con evidencia 06-12: RAM (memtest 5 pasadas),
+    SSD (SMART), PSR (panel sin soporte). Vigentes: EC/firmware (transición
+    en caliente), dock/DP MST (correlación, no causalidad), C-states/DC.
   [x]  `intel-ucode` 20261110-1 instalado 05-12-26: `microcode: Updated early from 0xfc
        to 0x100`; `Running old microcode` = 0 avisos (verificado boot 0 12:36:42).
        · NO previno el cuelgue del 05-12 13:02 (kernel muerto, sin log) —
@@ -849,10 +852,22 @@ DOCUMENTACIÓN PENDIENTE
        + `/etc/tmpfiles.d/mem-sleep-deep.conf` (`w /sys/power/mem_sleep - - - - deep`).
        Verificado post-reboot: `mem_sleep` = `s2idle [deep]` (persistencia probada).
        Cierra la regresión del 01-12 (reboot revirtió a `[s2idle]`).
-  [ ]  EVALUAR (solo si reaparece) `i915.enable_psr=0` — una variable a la vez.
-  [ ]  EVALUAR (solo si reaparece) memtest86+ una noche para descartar RAM.
-  [ ]  Verificar BIOS 1.33.0 contra la última de Dell para Latitude 5400
-       (pendiente: no comprobado).
+  [x]  PSR DESCARTADO 06-12-26: `i915_edp_psr_status` → `No such device` pese
+       a `has_psr=1` (skl_display): no hay encoder eDP con PSR ⇒ el panel no
+       lo soporta. `i915.enable_psr=0` ya no aplica. DC states siguen vivos
+       (enable_dc=-1, DMC kbl v1.4 cargado, contadores DC3→5/5→6 en 0):
+       candidato `i915.enable_dc=0` → luego `intel_idle.max_cstate=1`.
+  [x]  RAM DESCARTADA 06-12-26: memtest86+ v9.10 oficial (sha256 verificado),
+       USB verificado byte a byte: 5 pasadas, 0 errores, 8 h 33 min a
+       98–100 °C (peor condición térmica). Detalle: handoff inbox/06-12-26.
+  [x]  SSD DESCARTADO 06-12-26: smartctl PASSED, Percentage Used 8 %,
+       Available Spare 100 %, Media Errors 0, 0 entradas de error.
+       `Unsafe Shutdowns: 686` es marcador histórico, no defecto activo.
+  [x]  BIOS 1.43.1 flasheada 06-12-26 vía F12 (ID 75VMN, 14-ene-2026; sin
+       downgrade): DSA-2026-010 + energía/Modern Standby/térmica acumulada;
+       el EC solo se actualiza por este paquete. Post-flash verificados:
+       Secure Boot OFF, límite de carga 80 %, microcode 0x100. Detalle:
+       P8_Backup_Wiki/freeze_i915_fsck_incidente.md §8.
 
   INCIDENTE 05-12-26 13:02:23 (watchdog auto-reboot — primer incidente post-mitigación)
   ─────────────────────────────────────────────────────────────────
@@ -866,8 +881,55 @@ DOCUMENTACIÓN PENDIENTE
   · Medidas vigentes: microcódigo 0x100, deep persistido, watchdog 30 s,
     límite carga 80 % ([Custom], BIOS intacto verificado 05-12 bloque 4).
     Ninguna previno el cuelgue; el watchdog lo contuvo.
-  · Próximo paso: i915.enable_psr=0 (una variable) o memtest86+ una noche.
+  · Próximo paso ejecutado 06-12: PSR descartado (panel sin soporte) +
+    memtest 0 errores — ver bloque INCIDENTE 06-12-26 abajo.
   [ ]  Registrar la hora al encontrar el equipo colgado, antes de cortar.
+
+
+  INCIDENTE 06-12-26 22:10:18 (watchdog auto-reboot — cuelgue duro #6)
+  ─────────────────────────────────────────────────────────────────
+  · Primer boot con BIOS 1.43.1 + kernel 7.3.7 (upgrade 21:13). Dock UGREEN
+    conectado 22:08:11 (AX88179B + billboard Fresco + card reader), DP-3/DP-4
+    activos, sin desconexión posterior. `smartmontools`, `stress-ng` y
+    `dosfstools` instalados como parte del diagnóstico.
+  · `performance` medido a 98–100 °C con carga 0.5 (fan ~5000 RPM); el
+    `power-saver` actual: 60–68 °C (fan 3 500–4 100 RPM), estable.
+  · 22:10:18.579 ppd guarda `state.ini` con Profile=power-saver ⇒ la
+    transición CPU→platform_profile→EC (`dell_pc` → SMM) terminó; el cuelgue
+    fue DESPUÉS, no dentro de la escritura. Journal persistido termina
+    22:10:04 (ollama), sin shutdown, sin error de kernel/EC/i915/MCE.
+  · Watchdog intel_oc_wdt 30 s → reboot automático 22:11:13 (el usuario no
+    tocó el botón). `bootstatus=0` (bit CARDRESET no visto; el BIOS puede
+    limpiarlo en POST). fsck limpió inodos huérfanos en / y /home; journal y
+    `~/.histfile` corrompidos (víctimas del corte; historial movido a
+    `~/.histfile.corrupto`).
+  · `dmidecode -t 15/23`: este BIOS no expone event log ni system reset ⇒
+    no hay registro del motivo. El journal no distingue causa; solo acota.
+  · Patrón en journals archivados (`system@*.journal~`): 25-nov, 01-dic,
+    05-dic ×2 y 06-dic terminan mid-heartbeat con dock enumerado; 19-sep fue
+    en resume SIN dock ⇒ el dock no es necesario. Correlación, no causalidad.
+  · Hipótesis principal: transición de perfil EN CALIENTE (performance→quiet
+    a 98–100 °C; efecto diferido EC/firmware post-BIOS 1.43.1). `quiet` en
+    frío es estable. Kernel 7.3.7 = confusor (cuelgues previos en 7.3.6).
+  [x]  Blindaje de transiciones 06-12-26: `~/.local/bin/powerprofilesctl`
+       (wrapper): solo transiciona con `x86_pkg_temp` ≤ 85 °C (espera hasta
+       60 s a que enfríe), escalona performance↔power-saver vía balanced
+       (5 s entre pasos), avisa si hay dock/monitores externos, logea todo en
+       `~/.local/state/powerprofile-transition.log`. `--force` salta guardas.
+       · Cobertura: solo invocaciones por CLI; el applet de COSMIC usa D-Bus
+         directo y no pasa por el wrapper.
+  [ ]  Mantenimiento físico: limpieza + pasta MX-6/MX-4 + CR-2032 (materiales
+       pendientes). Criterio post: stress 15 min sostenido <85–90 °C.
+  [ ]  Prueba controlada POST-mantenimiento (watchdog como red): sin dock
+       alternar performance↔power-saver 3–5× → si cuelga, EC/firmware; con
+       dock repetir → si solo cuelga con dock, dock/DP MST.
+  [ ]  Observación 2–4 semanas con BIOS 1.43.1 + kernel 7.3.7 (reloj desde
+       06-12-26 22:11). Si reaparece sin transiciones: `i915.enable_dc=0`,
+       luego `intel_idle.max_cstate=1` (una variable a la vez).
+  [x]  Política de perfiles por evidencia (06-12-26): `power-saver`/`quiet`
+       por defecto hasta el mantenimiento (60–68 °C, estable); `balanced`
+       solo en frío; `performance` bloqueado >85 °C por el wrapper
+       (observado: 98–100 °C con pasta seca y carga 0.5).
 
 
   CAMPAÑA DE MEDICIÓN ENERGÍA — fibonacci (abierta 23-11-26)
@@ -907,6 +969,13 @@ DOCUMENTACIÓN PENDIENTE
   [ ] Mejora del analizador `battery-patterns.py`: anotar cada evento ≤10 % con la potencia
       media del momento, para separar descarga real de colapso de gauge (caso 29-11 21:34:
       42→7 % a 39 W al conectar el dock). Hoy el reporte de `risk` los cuenta igual.
+  [x] Relearn de medidores 06-12-26: `refresh-system` (Super+Shift+R) ahora
+      relee la batería (udev power_supply en el helper privilegiado — el
+      método Refresh de UPower NO existe en esta versión, verificado),
+      muestrea potencia 3 s (mediana; sin power_now: W = current×voltage /
+      1e12) y reporta %/Wh/W/AC; drift de gauge ≥2 % queda en el log para la
+      campaña. Nota: sysfs (41.7 Wh) vs upower (37.6 Wh) difieren por el
+      modelo de voltaje — se registran ambos, no se "corrigen" solos.
   [ ] Restaurar hook canónico en `/usr/lib` tras T4 (GUARD_PCT=20, LEASH_S=3600).
   [ ] Evaluar `brightness` en el guard (solo si el panel SÍ enciende con tapa cerrada).
   [ ] Investigar caída 76→59 % en 18 min (29-11 ~20:00) — mismo patrón de gauge bajo carga.
@@ -919,6 +988,9 @@ DOCUMENTACIÓN PENDIENTE
   [x]  Limpiar 2 montajes stale en /mnt/usb (sda1/sdb1 muertos) — `sudo umount -l /mnt/usb` ×2
   [x]  Formateo NTFS label `RESPALDO-USB` con gnome-disks (MBR; GPL-2.0-or-later)
   [x]  Prueba escritura/lectura 2 GB: sha256 OK tras remount, sin errores de kernel (~10 MB/s)
+  [x]  06-12-26: reutilizado para el flash de BIOS (FAT32 con
+       `Latitude_5X00_Precision_3540_1.43.1.exe`); la ISO de Arch anterior se
+       perdió (acordado). Etiqueta NTFS RESPALDO-USB reemplazada.
   [ ]  Decidir si se mantiene como staging de respaldos o se re-graba ISO booteable cuando haga falta
 
 
@@ -933,10 +1005,16 @@ DOCUMENTACIÓN PENDIENTE
          como servicio o app de usuario? (un servicio no ve unidades mapeadas).
        · Carpeta `tme-ventas`: Send & Receive + versionado Simple (5 copias).
        · .stignore canónico vía `#include .stignore.shared` (ver CONTEXTO_TME §14).
-  [ ]  VERIFICAR perímetro privado/ — permissions.deny NO confirmado (cae a prompt,
-       no bloquea). Reproducir con archivo señuelo; revisar globs de settings de
-       repo + usuario; investigar canal "archivo cambió en disco" que filtra diffs.
-       Si el JSON no garantiza → volumen cifrado montado on-demand.
+  [x]  Perímetro OpenCode cerrado 05-12-26: bloque `permission` en
+       `~/.config/opencode/opencode.jsonc` (read/edit/glob/grep/list/external
+       deny en `**/privado/**`; bash deny en `*privado*`); servicio reiniciado
+       y probado: los 4 canales bloquean. Es barrera por strings, no seguridad
+       fuerte; el refuerzo real es el volumen VeraCrypt (siguiente ítem).
+       Pendiente manual: borrar `_señuelo_perimetro.txt` desde el shell de
+       eldaniels (la regla bash deny se lo impide al agente).
+  [ ]  Mover privado/ a volumen VeraCrypt montado on-demand (refuerzo real del
+       perímetro). Mientras no esté montado, ni OpenCode ni nada puede leerlo.
+       Comando mount: veracrypt <volumen> /mnt/privado && mv ... && veracrypt -d.
   [ ]  Reconciliar códigos CTE-01–CTE-04 (CONTEXTO_TME §5) contra el mapeo real —
        SOLO eldaniels, nunca la IA usando datos vistos por la fuga.
   → Arranque completo: ~/Documents/Chamba/TME Glass Americas/CONTEXTO_TME.md §14
