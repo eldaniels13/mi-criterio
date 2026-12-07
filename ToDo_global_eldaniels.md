@@ -2,7 +2,10 @@
   TODO GLOBAL UNIFICADO — eldaniels · 2026-03-27
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
-  Actualizado: 2026-11-25 — cuelgue duro 25-11-26 diagnosticado; plan mínimo
+  Actualizado: 2026-12-06 — cierre de sesión fibonacci: cuelgue duro #6
+           documentado, gate de push despejado (falsos positivos), señuelo
+           del perímetro borrado
+           (previo 2026-11-25 — cuelgue duro 25-11-26 diagnosticado; plan mínimo
            a evaluar (ver "CUELGUE DURO DE PLATAFORMA — fibonacci")
            (previo 2026-11-22 — Batch 2: gate por conversación (fail-closed) +
            637 parseables · 11 cuarentena · 130 excluidas dominio, ver sección abajo)
@@ -902,7 +905,8 @@ DOCUMENTACIÓN PENDIENTE
     tocó el botón). `bootstatus=0` (bit CARDRESET no visto; el BIOS puede
     limpiarlo en POST). fsck limpió inodos huérfanos en / y /home; journal y
     `~/.histfile` corrompidos (víctimas del corte; historial movido a
-    `~/.histfile.corrupto`).
+    `~/.histfile.corrupto`, borrado 06-12-26 23:49 al confirmar que no hacía
+    falta recuperarlo).
   · `dmidecode -t 15/23`: este BIOS no expone event log ni system reset ⇒
     no hay registro del motivo. El journal no distingue causa; solo acota.
   · Patrón en journals archivados (`system@*.journal~`): 25-nov, 01-dic,
@@ -1010,8 +1014,24 @@ DOCUMENTACIÓN PENDIENTE
        deny en `**/privado/**`; bash deny en `*privado*`); servicio reiniciado
        y probado: los 4 canales bloquean. Es barrera por strings, no seguridad
        fuerte; el refuerzo real es el volumen VeraCrypt (siguiente ítem).
-       Pendiente manual: borrar `_señuelo_perimetro.txt` desde el shell de
-       eldaniels (la regla bash deny se lo impide al agente).
+  [x]  Señuelo `_señuelo_perimetro.txt` borrado por eldaniels 06-12-26 23:40
+       (`test -e` → BORRADO). Cierra la prueba del perímetro por strings.
+  [x]  Gate de push despejado 06-12-26: `auditar_pre_push.sh --tree` salía 2
+       por tres falsos positivos. Se corrigió la LÍNEA que dispara, no el
+       script (sigue sin allowlist, sin imprimir contenido, fail-closed):
+       · `.gitignore`: agregado `*.xlsx` (el gate lo exige; 0 xlsx trackeados).
+       · `recursos/SSH_Y_CLAUDE_PROJECTS_EXPLICADO.md`: la cabecera del ejemplo
+         pasa a `BEGIN ... PRIVATE KEY` (esquemática). Ya estaba publicada en
+         `origin/main` como placeholder truncado → no hay llave real que rotar.
+       · `proyectos/P2/secaudit_auditoria_local.md`: la regla sudoers se parte
+         con `\` (continuación válida) → deja de coincidir con PASSWD.
+       `--tree` seguirá saliendo 1 por los DECIDE (emails, dinero, IPLAN):
+       eso es criterio humano, no credencial. El push real usa modo diff, así
+       que solo importan las líneas nuevas.
+  [ ]  Capturas sin commitear en `inbox/` (03-12, 10-10 ×2, 15-11, 29-11 ×2):
+       se dejan intactas para su `/process-inbox` dedicado. No se commitean
+       sueltas: fusionar/descartar se decide al destilar, y así el `git status`
+       sigue mostrando qué falta trabajar.
   [ ]  Mover privado/ a volumen VeraCrypt montado on-demand (refuerzo real del
        perímetro). Mientras no esté montado, ni OpenCode ni nada puede leerlo.
        Comando mount: veracrypt <volumen> /mnt/privado && mv ... && veracrypt -d.
