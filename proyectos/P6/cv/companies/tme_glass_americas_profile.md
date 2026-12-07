@@ -1,6 +1,6 @@
 # TME Glass Americas — Company Profile
 
-> Términos económicos confidenciales (salario, comisiones, cifras internas, cartera) viven FUERA del repo, en `~/Documents/Chamba/TME Glass Americas/privado/` (bloqueada estructuralmente para IA no-local vía `permissions.deny`). Este archivo solo guarda información pública de empresa y el registro de carrera de eldaniels.
+> Términos económicos confidenciales (salario, comisiones, cifras internas, cartera) viven FUERA del repo, en `~/Documents/Chamba/TME Glass Americas/privado/`. Perímetro: Claude Code (settings `permissions.deny` + hook `deny-privado.sh`) y OpenCode (bloque `permission` deny añadido 05-12-26). Limitación: el bloqueo de OpenCode es por matching de strings; un agente puede intentar bypass vía bash. Refuerzo real pendiente: mover `privado/` a volumen VeraCrypt montado on-demand (ver ToDo). Este archivo solo guarda información pública de empresa y el registro de carrera de eldaniels.
 >
 > **Fuente canónica ampliada:** `~/Documents/Chamba/TME Glass Americas/CONTEXTO_TME.md` — contrato, cláusulas, clientes pseudonimizados, bitácora completa. Este archivo se mantiene liviano a propósito; no dupliques su contenido aquí.
 
