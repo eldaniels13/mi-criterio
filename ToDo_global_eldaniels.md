@@ -2,9 +2,12 @@
   TODO GLOBAL UNIFICADO — eldaniels · 2026-03-27
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
-  Actualizado: 2026-12-06 — cierre de sesión fibonacci: cuelgue duro #6
+  Actualizado: 2026-12-12 — consolidación tenochtitlan (FAM-32/GABY/FRIDA limpios),
+           backup fibonacci refrescado y verificado (26 905 archivos), PII de
+           tercero purgada del historial (190→180 commits; requiere force-push)
+           (previo 2026-12-06 — cierre de sesión fibonacci: cuelgue duro #6
            documentado, gate de push despejado (falsos positivos), señuelo
-           del perímetro borrado
+           del perímetro borrado)
            (previo 2026-11-25 — cuelgue duro 25-11-26 diagnosticado; plan mínimo
            a evaluar (ver "CUELGUE DURO DE PLATAFORMA — fibonacci")
            (previo 2026-11-22 — Batch 2: gate por conversación (fail-closed) +
@@ -18,7 +21,7 @@
 
   COLA MULTI-SESIÓN (04-10-26) — orden sugerido
   ─────────────────────────────────────────────────────────────────
-  [~]  1. Recuperación backup-FAM-32 — INTENTO FINAL EJECUTADO; espera verificación de FAM-32 (detalle abajo)
+  [~]  1. Recuperación backup-FAM-32 — cerrada en lo local (12-dic); espera verificación externa de FAM-32 (detalle abajo)
   [x]  2. Liberar espacio en fibonacci — HECHO 10/11-10-26: /home 85 → 38 %; cachés,
         ISO y restos Copilot fuera; uv 10 G se conserva (lock de claude-mem). Su fin
         original (habilitar swapfile) quedó sin objeto — swapfile descartado (ver #3)
@@ -48,8 +51,9 @@
     6 documentos de FAM-32 CONFIRMADOS + 1 posible (van en el ZIP).
 
   ENTREGABLE
-  · /run/media/eldaniels/tenochtitlan/backup-FAM-32_recup.zip
-    (copia aux: /var/tmp/recup-meta/final/backup-FAM-32_recup.zip)
+  · tenochtitlan/backupFRIDA/backupFRIDA_recup.zip (movido 12-dic)
+    (la copia aux de /var/tmp/recup-meta/ ya no existe: tmp purgado; el ZIP
+    verificado vive en tenochtitlan/backupFRIDA/)
   · 47 entradas · 8.19 MB · sha256
     91c857da79c9721467fb0d8bb4655962fa4980fc5136ebf658ecb1827c5592bb
   · Nombres byte-exactos (acentos NFC) del listado de FAM-32.
@@ -58,18 +62,18 @@
     English proyecto .pdf, LOS SOFISTAS.pdf, PRESENTACIÓN DE LA MATERIA DE
     HISTORIA DE ESPAÑA..pdf; posible: Proyecto final.pdf (_POR_CONFIRMAR).
 
-  HERRAMIENTAS AUXILIARES → /var/tmp/recup-meta/final/
-    reanudar_home.sh · podar.sh · pipeline_final.py · build_final.py ·
-    contrastar.py · report_home.tsv · contraste_fragmentos.tsv · run_*.log
-    (checkpoint preservado en …/home-run/photorec.ses y pausa_20261007_*)
+  HERRAMIENTAS AUXILIARES → tenochtitlan/backupFRIDA/scripts/ y .../checkpoint/
+    scripts: offload_usb.sh · pausar.sh · reanudar.sh · script_frida*.sh
+    checkpoint: photorec.log · photorec.ses · README_pausa.txt
+    (los .py/.tsv/log de /var/tmp/recup-meta/ se perdieron al purgar tmp)
 
   PENDIENTES DE LA RECUPERACIÓN:
   [ ] Verificación de FAM-32: cuando envíe su listado v4, confirmar los 6 fills
-      por md5/sha256 y re-cruzar lo que siga faltando.
-  [ ] Tras confirmación: limpiar tenochtitlan/backup-FAM-32_trabajo/ (dejar SOLO
-      el ZIP). NO tocar el contenido original de la unidad (backup_critico.vc,
-      backupGABY/, scripts_rojita/, VeraCrypt_Linux_Montaje.txt).
-  [ ] Cerrar el ítem y liberar espacio (enlaza con #2 de la cola).
+      por md5/sha256 y re-cruzar lo que siga faltando (residuo de 7 630 docs
+      conservado en backupFRIDA/residual/ como red de seguridad).
+  [x] 12-dic: raw PhotoRec (21 GB) borrado; tenochtitlan limpio (solo
+      backupFRIDA/, backupGABY/, scripts_rojita/ y backup_critico.vc).
+  [x] 12-dic: espacio liberado (68 GB GABY local + 21 GB raw + 9.1 MB FRIDA).
 
 
   CARRERA / TRACK ENERGÍA NACIONAL (May 2026 — voz ChatGPT)
@@ -205,9 +209,11 @@
       + rutas home) y probar con caso señuelo. Mientras tanto: revisar a mano antes de push.
   [x] 22-11-26: sanitizado nombre de tercero -> FAM-32 en ToDo global y en
       inbox/backup-FAM-32_lista_estrella-roja.md (renombrado); mapa.md ya tiene la fila
-  [ ] Decidir si `inbox/backup-FAM-32_lista_estrella-roja.md` sigue en el repo público:
-      tras el reemplazo aún expone nombres de documentos personales del tercero (rutas
-      /home, nombres de archivo, hashes). Opción segura: git rm --cached + .gitignore.
+  [x] 12-dic: PII de tercero purgada del repo y del historial —
+      `git filter-repo --invert-paths` sobre las dos listas (backup-FAM-32 y
+      backupFRIDA); 190→180 commits; sin rastro de la ruta home ni del usuario del
+      tercero en el historial (`git log -S`, vacío). El próximo push requiere
+      `git push --force-with-lease origin main` (tras `git fetch`).
 
   ── F · SINCRONIZACIÓN DE HERRAMIENTAS MULTI-AGENTE ──
   Contexto: Claude Code, OpenCode, Hermes y claude-mem comparten contexto curado desde
@@ -542,6 +548,8 @@ DOCUMENTACIÓN PENDIENTE
        Veredicto completo: HANDOFF_LLM_agentico_local.md §11
   [x]  Corregir OLLAMA_MODEL=qwen2.5-coder:7b (env var inconsistente) →
        apuntada a deepseek-coder:6.7b (instalado), ~/.zshrc 2026-09-06
+  [x]  12-dic: backup fibonacci refrescado y verificado (26 905 archivos,
+       8.9 GB; `respaldar-fibonacci --verificar` limpio)
   [ ]  Prueba real de restauración del backup (`respaldar-fibonacci`) en
        hardware distinto o VM — P8_Backup_Wiki/P8_Backup_Seguridad_Digital_Maestro.md
   [ ]  Decidir VeraCrypt vs LUKS para HDD_A/HDD_B futuros (FASE 2/3)
