@@ -41,6 +41,7 @@ Procesamiento: semanal o con `/process-inbox`.
 | `22-11-26_handoff_laptops-arch-ia-local-mx.md` | handoff de investigación | pendiente (P2×P4×P8: guía de laptops Arch+IA local MX, 69 líneas; precios sin fuente ni fecha — verificar antes de decidir; destino propuesto `proyectos/P2/laptops_arch_linux_ia_local_mx.md`) |
 | `22-11-26_captura_modelo-auxiliar-opencode.md` | captura (IA externa) | archivado (fusión → `recursos/opencode_setup_reference.md` §7; residuo verificado `perdida==0`) |
 | `22-11-26_handoff_modelo-auxiliar-opencode.md` | handoff | pendiente (P2×P8: `/aux` escrito y no ejecutado; benchmark de 10 preguntas y drift `scout` abiertos) |
+| `12-12-26_handoff_tenochtitlan-backup-pii.md` | handoff | pendiente (P8×P2: backup fibonacci verificado 26 905 archivos, tenochtitlan consolidado, PII purgada con filter-repo; push `--force-with-lease` y fix de Hermes abiertos) |
 
 ---
 
@@ -149,9 +150,11 @@ Solo se actualiza cuando cambia identidad, criterio, o stack técnico.
 | `recursos/Herramientas_IA_Evaluadas.md` | resúmenes críticos: open-notebook, OmniRoute, diagram-design, project-nomad |
 | `recursos/closing_session_transporte_seguro_gdl.md` | proyecto Transporte Seguro GDL: brief comercial + landing page construida |
 | `recursos/yazsarai_landing_page.md` | tracker proyecto cliente YazSaraí: estado, blockers, triggers de retoma |
+| `recursos/guia_hermes.md` | guía de estudio de Hermes Agent: qué es, instalación en fibonacci, comandos, ruta de estudio |
 | `P8_Backup_Wiki/` | estrategia de backup y seguridad digital — `P8_Backup_Seguridad_Digital_Maestro.md` es el único doc de plan/estado (v2.0, absorbe Timeline_Fases + Archivos_Criticos_Inventory) |
 | `P8_Backup_Wiki/mft_recovery_decision.md` | decisión técnica: instalación Linux limpia tras MFT corrupto |
 | `P8_Backup_Wiki/freeze_i915_fsck_incidente.md` | incidente: freeze sistema + pérdida symlink `claude` por fsck tras corte abrupto |
+| `P8_Backup_Wiki/tenochtitlan_inventario.md` | inventario del disco de backup tenochtitlan: identidad, contenido, FAM-32/GABY, convenciones |
 | `CLAUDE.md` | instrucciones para Claude Code en este repo |
 | `CONTRIBUTING.md` | convenciones del repo |
 | `README.md` | descripción pública |
