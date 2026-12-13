@@ -41,7 +41,13 @@ Procesamiento: semanal o con `/process-inbox`.
 | `22-11-26_handoff_laptops-arch-ia-local-mx.md` | handoff de investigación | pendiente (P2×P4×P8: guía de laptops Arch+IA local MX, 69 líneas; precios sin fuente ni fecha — verificar antes de decidir; destino propuesto `proyectos/P2/laptops_arch_linux_ia_local_mx.md`) |
 | `22-11-26_captura_modelo-auxiliar-opencode.md` | captura (IA externa) | archivado (fusión → `recursos/opencode_setup_reference.md` §7; residuo verificado `perdida==0`) |
 | `22-11-26_handoff_modelo-auxiliar-opencode.md` | handoff | pendiente (P2×P8: `/aux` escrito y no ejecutado; benchmark de 10 preguntas y drift `scout` abiertos) |
-| `12-12-26_handoff_tenochtitlan-backup-pii.md` | handoff | pendiente (P8×P2: backup fibonacci verificado 26 905 archivos, tenochtitlan consolidado, PII purgada con filter-repo; push `--force-with-lease` y fix de Hermes abiertos) |
+| `04-10-26_handoff_energia-fibonacci.md` | handoff | pendiente (P2×P8: swapfile muerto por contigüidad medida; plan mínimo S3 deep + hibernate lv_swap 4 G) |
+| `05-10-26_handoff_hermes-agent-setup.md` | handoff | archivado (fusión → `recursos/guia_hermes.md` + ToDo §SOBERANÍA IA LOCAL) |
+| `05-12-26_captura_cuelgue-duro-post-mitigacion.md` | captura | fusionado 06-12-26 → `freeze_i915_fsck_incidente.md` §INCIDENTE 05-12 + §INCIDENTE 06-12 |
+| `12-10-26_captura_prompt-analisis-batch2-evolucion.md` | captura | canónico (prompt Batch 2; ver ToDo §BATCH 2) |
+| `15-09-26_GRUB-Recovery-Session.md` | sesión | archivado (fusión → `P8_Backup_Wiki/` + ToDo) |
+| `29-11-26_handoff_plano-c-sincronizacion-personal.md` | handoff | pendiente (P2×P8: Plano C diseño cerrado, instancia separada vs daemon compartido abierta) |
+| `12-12-26_handoff_tenochtitlan-backup-pii.md` | handoff | en fusión (13-12-26: backup/PII ya en ToDo + tenochtitlan_inventario; push `--force-with-lease` y fix Hermes abiertos) |
 
 ---
 

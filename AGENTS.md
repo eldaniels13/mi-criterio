@@ -98,7 +98,7 @@ index. Update it whenever files move/are added.
 When eldaniels opens a session with "retomar", "hagamos pendientes", "qué urge?",
 "qué hacemos hoy?", "qué procede?", "what should we tackle next" (or equivalents), read
 `ToDo_global_eldaniels.md` and proactively suggest the most urgent pending items — including
-active client projects like YazSaraí landing page (tracker: `recursos/yazsarai_landing_page.md`,
+projects like YazSaraí landing page, now a **personal learning project** (client discontinued 13-12-26; tracker: `recursos/yazsarai_landing_page.md`,
 guide: `proyectos/P2/deployment_landing_pages.md`).
 
 ## Git conventions (repo)

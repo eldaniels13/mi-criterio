@@ -12,8 +12,8 @@
   Nombre           eldaniels
   Perfil           Ingeniero mecánico (ITESO, Zapopan, México)
   Egreso           ~2024 (último semestre con carga académica: dic 2024)
-  Situación actual En búsqueda de ingresos activos digitales
-                   internacionales. Vive solo, independiente.
+  Situación actual [desactualizado 13-12-26: ver V1 privada; búsqueda de empleo
+                   no se expone en versión pública] Vive solo, independiente.
   Crédito educativo Activo — variable a considerar en decisiones financieras
   Experiencia      · Programador C# en empresa manufactura paracaídas
                      (USA, sede GDL) — trabajo anterior

@@ -252,12 +252,32 @@ temporal fuerte.
   `performance` bloqueado >85 °C por el wrapper (observado: 98–100 °C con
   pasta seca y carga 0.5).
 
-### 8.5 Pendientes
+### 8.5 Mantenimiento y pruebas post-mantenimiento
 
-1. Mantenimiento físico: limpieza + pasta MX-6/MX-4 + CR-2032. Stress 15 min
-   con criterio <85–90 °C.
-2. Prueba controlada post-mantenimiento: sin dock, alternar
-   performance↔power-saver 3–5× (watchdog como red); luego con dock.
-3. Observación 2–4 semanas con BIOS 1.43.1 + kernel 7.3.7. Si reaparece sin
-   transiciones: `i915.enable_dc=0`, luego `intel_idle.max_cstate=1` (una
-   variable a la vez).
+**Mantenimiento físico (realizado 12-08-26, 12:00–13:30 CST):**
+- Pasta térmica Mj-tech M12 (12.4 W/mK), sin burn-in (pasta convencional).
+- Ventiladores limpiados con aire comprimido.
+- Pila CMOS (CR-2032) verificada: voltaje suficiente → no reemplazada.
+- Resultado inmediato: pkg 38→58 °C en reposo (antes 98–100 °C con pasta seca);
+  fan 3523 RPM. Timeline real reconciliado en journalctl: boot 13:52 post-mantenimiento.
+
+**Protocolo corregido de pruebas (acordado 12-12-26; NO ejecutado aún):**
+- F1 — Estrés (con dock, AC, ~15 min), criterio §8.5: pkg <85–90 °C sostenido.
+  Logger anclado a `x86_pkg_temp` (no "máximo de zonas", frágil):
+  ```
+  /tmp/thermal-test.sh  # anclado a x86_pkg_temp + fan + perfil + MHz
+  stress-ng --cpu 4 --timeout 120            # warm-up
+  stress-ng --cpu 8 --cpu-method matrixprod --metrics-brief --timeout 900
+  ```
+  Aborto si pkg >95 °C sostenido >30 s. `stress-ng` solo mide margen térmico;
+  las transiciones son el diagnóstico real del cuelgue.
+- F2 — Transiciones con dock: `powerprofilesctl set performance` ↔
+  `power-saver`, 3–5×, 30–60 s entre ciclos (primer uso real del wrapper →
+  crea `~/.local/state/powerprofile-transition.log`).
+- F3 — Transiciones sin dock (desmontar backup + desconectar dock), 3–5×.
+- F4 — Overnight sin dock: tapa cerrada en `deep`, captura de drenaje.
+- Criterios de pase: F1 pkg <85–90 °C los 15 min + fan rampa/bajada; F2/F3 3–5/5
+  ciclos sin watchdog-reboot + perfil cambia (`platform_profile`+`scaling_governor`);
+  F4 drenaje 0.55–1.05 %/h + cero reboots.
+- Si reaparece sin transiciones: `i915.enable_dc=0` → `intel_idle.max_cstate=1`,
+  una variable a la vez, 2–4 semanas de observación con BIOS 1.43.1 + kernel 7.3.7.

@@ -1070,6 +1070,17 @@ optimización: es la única forma de que el backup exista cuando haga falta.**
 
 ---
 
-**Última actualización**: 2026-08-30
-**Versión**: 2.0
+## Refresh 13-12-26 (Capa A — backup fibonacci)
+
+- **Backup fibonacci verificado**: 26 905 archivos · 8.9 GB · `respaldar-fibonacci --verificar` limpio.
+- `sistema.tar.gz`: 9.4 KB · 15 rutas · sha256 `abee7249…8a19`.
+- **tenochtitlan**: `/dev/sdc2` NTFS · UUID `7C6AE8D96AE890E6` · 215 G usados / 252 G libres (47 %).
+- **GABY**: 61 GB · 18 019 archivos · cuarentena 4 104 → 0 únicos (100 % redundante) → borrada local.
+- **FRIDA**: ZIP 47 entradas · 8.19 MB · sha256 `91c857da…c5592bb`; residuo 7 630 docs · 3.4 GiB en `backupFRIDA/residual/` (red de seguridad, FAM-32 nunca validó lista v4).
+- **Listas de respaldo actualizadas** (`~/.config/respaldo/`): `fuentes.txt` (+`.agents`, `.hermes` acotado, `.opencode`, `.codex`, `.cursor`, `.gemini`, `.continue`, `.deepcode`, `.openclaw`, `.pi`, `.aider`, `.aider-desk`, `Downloads`, `arch-setup-backup`, `Games`), `exclusiones.txt` (`.hermes` acotado a irreemplazable), `sistema.txt` (+endurecimiento post-crash).
+- **PII del tercero purgada** del repo e historial: `git filter-repo --invert-paths --force` sobre 2 listas; 190→180 commits; `git log -S` vacío. Push requiere `--force-with-lease` (remote `origin` re-añadido).
+- **Capa B (imagen de SO restaurable)**: fase futura P8 dedicada — requisitos eldaniels: "recuperar una imagen de fibonacci con unos simples comandos desde el backup", soberana, open source, cross-OS (Linux + Windows), automatizada. Layout LUKS + LVM 100 % asignado (sin hueco snapshot). Opciones: fsarchiver vs clonezilla/rescuezilla + restore.sh. Pendientes: elección herramienta, captura LUKS/EFI/boot, restore.sh.
+
+**Última actualización**: 2026-12-13
+**Versión**: 2.1
 **Mantenedor**: Tú (P8 Project)

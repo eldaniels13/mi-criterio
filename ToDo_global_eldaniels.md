@@ -2,7 +2,11 @@
   TODO GLOBAL UNIFICADO — eldaniels · 2026-03-27
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
-  Actualizado: 2026-12-12 — consolidación tenochtitlan (FAM-32/GABY/FRIDA limpios),
+  Actualizado: 2026-12-13 — refresh canónico (mantenimiento físico cerrado M12, YazSaraí recategorizado,
+            TME ingreso estable/crédito #1, Claude Code desinstalación revertida,
+            Handy verificado MIT offline, Capa B imagen restaurable abierta,
+            sesión de voz P6 pendiente, protocolo F1–F4 corregido en §8.5,
+            _index reconciliado, perfil V1 actualizado TME) — consolidación tenochtitlan previa:
            backup fibonacci refrescado y verificado (26 905 archivos), PII de
            tercero purgada del historial (190→180 commits; requiere force-push)
            (previo 2026-12-06 — cierre de sesión fibonacci: cuelgue duro #6
@@ -76,8 +80,13 @@
   [x] 12-dic: espacio liberado (68 GB GABY local + 21 GB raw + 9.1 MB FRIDA).
 
 
-  CARRERA / TRACK ENERGÍA NACIONAL (May 2026 — voz ChatGPT)
+  CARRERA / TRACK ENERGÍA NACIONAL (May 2026 — voz ChatGPT · actualizado 13-12-26)
   ─────────────────────────────────────────────────────────────────
+  Contexto 13-12-26: relación laboral actual con TME = ingreso relativamente estable
+  que cubre prioridad #1 (crédito educativo). Empleo en energía sigue siendo objetivo
+  de mediano plazo. Ejecución gated por sesión de voz P6 (clarificación de rumbo):
+  batería de preguntas críticas → captura → destilación. Formato: ChatGPT modo voz
+  con fallback chat para precisar (patrón 25-11).
   [ ] Activar alertas: CFE vacantes, SENER SPC, CENACE, LinkedIn "energía MX"
   [ ] Investigar Fundación Carolina (deadlines, requisitos UPM)
   [ ] Investigar Beca Iberdrola y Santander (energía/sostenibilidad)
@@ -92,8 +101,18 @@
   ─────────────────────────────────────────────────────────────────
   [ ] hacer diagrama de red de conexion de PD (FWs, APs, ISP, etc)
   [~] expandir roles desempeñados — EncoreTools v1.0 ✅, 4 skeletons creados, pendiente voice extraction (TDI > MoldTech > PEP > Automotive)
+       (nota 13-12-26: TME ahora es empleo actual — actualizar PerfilCVs_Descripciones)
   [ ] enriquecer experiencias y roles con recursos visuales
   [x] crear arquitectura de /proyectos/P6/cv
+  [ ] Investigar Handy (cjpais/Handy, MIT, 42.4k stars, activo) — STT 100 % offline
+      (Whisper small/medium/turbo/large + Parakeet V3 CPU), VAD Silero, push-to-talk/
+      toggle, pegado directo en cualquier campo. Candidato para el "modo voz propio".
+      Caveats fibonacci: Parakeet V3 es EN -> dictado ES requiere Whisper multilingue;
+      en CPU-only medir small/medium (turbo/large lentos). Arch/COSMIC/Wayland: deps
+      gtk-layer-shell, wtype/dotool, atajos via compositor, overlay off por defecto,
+      releases minisign (no gpg), AppImage fuerza X11 (HANDY_GDK_BACKEND=wayland).
+      Sinergia con whisper-cpp (Batch 2 E); NO cubre TTS (componente aparte).
+      Verificado 13-12-26 contra fuente primaria (README + release notes).
   [ ] Encontrar herramienta browser automation compatible con Firefox
       (browser-use es CDP-only → no conecta con Firefox; ya instalado y
       con skill registrada, inutilizable sin Chromium. Evaluar
@@ -224,6 +243,11 @@
   [x] 22-11-26: AGENTS.md actualizado (gate por conversación) + adaptadores regenerados
   [ ] Decidir integración Hermes con AGENTS.global.md (SOUL.md + memories/USER.md +
       memories/MEMORY.md nativos; no sobrescribir para no romper su ciclo de aprendizaje)
+  [~] Hermes: guía de estudio creada (recursos/guia_hermes.md, 13-12-26). Pendiente:
+      - `hermes model` → LLM real (modelo activo ya es opencode-go/claude-haiku-5-5;
+        falta corregir `default_model` del provider Ollama = nomic-embed-text, embeddings).
+      - `hermes doctor` + ruta de estudio de 3 sesiones.
+      - Decisión: git = verdad, Hermes = caché regenerable.
   [ ] Documentar el flujo de sincronización cuando cambie la fuente o el presupuesto
 
   ── G · INFRAESTRUCTURA PARA IA LOCAL AGÉNTICA (fibonacci) ──
@@ -399,7 +423,7 @@
   [~]  Terminar CutWindow_2 (nesting engine)
   [~]  Desarrollar Excel plantilla de finanzas personales (en repo privado local)
   [x]  Migrar de Win11Home a Linux Arch
-  [ ]  YAZSARAÍ LANDING PAGE (cliente) — arquitectura diseñada ✅, bloqueado
+  [~]  YAZSARAÍ LANDING PAGE — recategorizado (aprendizaje; clienta no continuó):
        por inputs del cliente (zip + acceso dominio). Tracker:
        recursos/yazsarai_landing_page.md · guía: proyectos/P2/deployment_landing_pages.md
        · Triggers de retoma: "retomar", "hagamos pendientes", "qué urge?",
@@ -552,6 +576,15 @@ DOCUMENTACIÓN PENDIENTE
        8.9 GB; `respaldar-fibonacci --verificar` limpio)
   [ ]  Prueba real de restauración del backup (`respaldar-fibonacci`) en
        hardware distinto o VM — P8_Backup_Wiki/P8_Backup_Seguridad_Digital_Maestro.md
+  [ ]  Capa B — imagen de SO restaurable (P8 dedicada, sesión nueva): requisitos
+       deldaniels 12-12: "recuperar una imagen de fibonacci con unos simples
+       comandos desde el backup", soberana, open source, cross-OS (Linux + Windows),
+       automatizada. Layout actual: LUKS + LVM (vg0: lv_root 50 G + lv_swap 4 G +
+       lv_home 422 G), 100 % asignado (sin hueco para snapshot). Opciones:
+       fsarchiver (imagen por LV desbloqueado) vs clonezilla/rescuezilla (cross-OS)
+       + restore.sh propio. Decisiones pendientes: fsarchiver vs clonezilla, captura
+       de LUKS/EFI/boot, restore.sh. Capa A (archivos) ya cubierta por
+       respaldar-fibonacci.
   [ ]  Decidir VeraCrypt vs LUKS para HDD_A/HDD_B futuros (FASE 2/3)
   [ ]  Resolver respaldo de ~/.ssh y credenciales — "manejo aparte" nunca
        ejecutado, bloquea el objetivo de restauración completa
@@ -585,6 +618,9 @@ DOCUMENTACIÓN PENDIENTE
        y `remoto-andamio` (--clone del default). Uso: `hermes -p soberano-gratis`.
   [ ]  `remoto-andamio` aún hereda `model.default: nomic-embed-text` (embeddings, no
        chatea) → fijar el modelo remoto con `hermes -p remoto-andamio setup`/`/model`
+       (nota 13-12-26: el `model.default` de nivel superior YA es
+       opencode-go/claude-haiku-5-5; solo el provider `ollama-launch` sigue con
+       nomic-embed-text. La guía hermes.md debe precisar esto).
   [ ]  Para estrenar `soberano-gratis` (en este orden, tras liberar disco):
        1) `ollama rm deepseek-coder:6.7b` (3.8 GB; sin tools, 7 tok/s prefill, 1.5 gen)
           y retirar su referencia en ~/.zshrc:116 (OLLAMA_MODEL) y opencode.jsonc
@@ -930,8 +966,8 @@ DOCUMENTACIÓN PENDIENTE
        `~/.local/state/powerprofile-transition.log`. `--force` salta guardas.
        · Cobertura: solo invocaciones por CLI; el applet de COSMIC usa D-Bus
          directo y no pasa por el wrapper.
-  [ ]  Mantenimiento físico: limpieza + pasta MX-6/MX-4 + CR-2032 (materiales
-       pendientes). Criterio post: stress 15 min sostenido <85–90 °C.
+  [x]  Mantenimiento físico (12-08-26): pasta Mj-tech M12 aplicada, ventiladores limpiados, CMOS verificada (voltaje OK)
+       Protocolo F1-F4 corregido en freeze_i915_fsck_incidente.md (NO ejecutado): <85–90 °C.
   [ ]  Prueba controlada POST-mantenimiento (watchdog como red): sin dock
        alternar performance↔power-saver 3–5× → si cuelga, EC/firmware; con
        dock repetir → si solo cuelga con dock, dock/DP MST.

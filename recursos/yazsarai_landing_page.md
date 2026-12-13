@@ -1,7 +1,7 @@
 # YazSaraí — landing page (tracker de proyecto cliente)
 
 > **Guía canónica:** `proyectos/P2/deployment_landing_pages.md` — el criterio técnico vive ahí. Este archivo es solo el estado del proyecto.
-> **Sesión origen:** 31-08-26 (Gemini) · **Estado:** ✅ arquitectura diseñada — 🔴 bloqueado por inputs del cliente
+> **Sesión origen:** 31-08-26 (Gemini) · **Estado:** ✅ arquitectura diseñada — 🟡 recategorizado 13-12-26: proyecto personal de aprendizaje (clienta no continuó; TME es prioridad laboral). La arquitectura y guía canónica siguen siendo material de estudio.
 
 ---
 
