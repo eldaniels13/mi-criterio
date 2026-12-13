@@ -56,6 +56,17 @@ mano", no ejecutar nada.
   `AGENTS.md`.
 - No usar `git add .`; stagear rutas explícitas.
 
+## GitHub (gh CLI)
+
+- Todo GitHub va por la CLI `gh` en shell (`pr`, `issue`, `repo`, `run`/`workflow`, `release`,
+  `gist`, `search`, `api`). No usar servidores MCP de GitHub.
+- Ahorro de contexto: `--json <campos>`, `--jq`, `--limit`. No volcar salidas completas.
+- No interactivo: flags explícitos (`--title`, `--body`, `--base`, `--fill`); `gh` nunca debe
+  abrir un editor ni esperar input.
+- Confirmar antes de: comentar en repos públicos, cerrar issues ajenos, borrar recursos,
+  mergear PRs.
+- Verificar sesión (`gh auth status`) antes de operaciones sensibles.
+
 ## Privacidad general
 
 - Nunca commitear ni pegar credenciales, llaves, tokens, contraseñas ni datos financieros
