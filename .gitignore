@@ -133,7 +133,9 @@ graphify-out/
 
 # Documentos personales sensibles (contratos, cartas)
 inbox/*.pdf
-proyectos/P6/cv/CoverLetter_*.pdf
+# CVs: exportados desde Canva; viven fuera del repo en ~/Documents/CV (teléfono + correo).
+# Purgados del historial 13-12-26 con git filter-repo. No re-versionar.
+proyectos/P6/cv/*.pdf
 
 # Hojas de cálculo: pueden llevar datos financieros o de clientes. El gate de
 # push (`auditar_pre_push.sh`) exige esta entrada para no versionarlas.

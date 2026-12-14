@@ -102,8 +102,8 @@ local, no versionado aquí.
 |---|---|
 | `P6_ayuda_futuro.txt` | lente principal |
 | `SECTOR_OBJETIVO_REFINADO_EJECUTABLE.md` | mapa sector objetivo con acciones |
-| `cv/CV_2026_eng.pdf` | CV inglés exportado |
-| `cv/CV_2026_esp.pdf` | CV español exportado |
+| `cv/CV_2026_eng.pdf` | CV inglés exportado (Canva). Fuera del repo desde 13-12-26: `~/Documents/CV/` |
+| `cv/CV_2026_esp.pdf` | CV español exportado (Canva). Fuera del repo desde 13-12-26: `~/Documents/CV/` |
 | `cv/PerfilCVs_Descripciones.md` | descripciones por rol |
 | `cv/skills_master.md` | banco de habilidades |
 | `cv/education_master.md` | banco educación |
