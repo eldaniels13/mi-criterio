@@ -2,13 +2,18 @@
   TODO GLOBAL UNIFICADO — eldaniels · 2026-03-27
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
-  Actualizado: 2026-12-13 — refresh canónico (mantenimiento físico cerrado M12, YazSaraí recategorizado,
-            TME ingreso estable/crédito #1, Claude Code desinstalación revertida,
-            Handy verificado MIT offline, Capa B imagen restaurable abierta,
-            sesión de voz P6 pendiente, protocolo F1–F4 corregido en §8.5,
-            _index reconciliado, perfil V1 actualizado TME) — consolidación tenochtitlan previa:
-           backup fibonacci refrescado y verificado (26 905 archivos), PII de
-           tercero purgada del historial (190→180 commits; requiere force-push)
+  Actualizado: 2026-12-14 — cierre de privacidad: CVs purgados del historial (186→184 commits,
+            tercera reescritura), gate blindado (fail-closed con corpus vacío; escanea
+            json/yaml/.gitignore; tolera claves entrecomilladas), decisión PII-terceros:
+            validar contra ia-files/mapa.md, sin lista propia en el gate.
+            ⚠ PUSH PENDIENTE: main y origin/main sin ancestro común; NO pull/reset;
+            cerrar con el bloque de §PUSH A GITHUB (más abajo).
+            (previo 2026-12-13 — refresh canónico: mantenimiento físico cerrado M12, YazSaraí
+            recategorizado, TME ingreso estable/crédito #1, Claude Code desinstalación revertida,
+            Handy verificado MIT offline, Capa B imagen restaurable abierta, sesión de voz P6
+            pendiente, protocolo F1–F4 corregido en §8.5, _index reconciliado, perfil V1 TME)
+            (previo 2026-12-12 — consolidación tenochtitlan: backup fibonacci verificado
+            26 905 archivos, PII de tercero purgada del historial 190→180)
            (previo 2026-12-06 — cierre de sesión fibonacci: cuelgue duro #6
            documentado, gate de push despejado (falsos positivos), señuelo
            del perímetro borrado)
@@ -21,6 +26,22 @@
            (previo 2026-10-10 — backup-FAM-32: intento final ejecutado, en espera de FAM-32)
            (previo 2026-10-04 — cola multi-sesión + limpieza sesiones vacías Claude Code)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+  PUSH A GITHUB — DIVERGENCIA ACTIVA (14-12-26 · ⚠ cerrar antes de sesión nueva)
+  ─────────────────────────────────────────────────────────────────
+  main local = historia reescrita (sin CVs ni PII de tercero).
+  origin/main = b92fced (historia vieja, sin ancestro común, CVs adentro).
+  PROHIBIDO: pull, merge origin/main, reset --hard origin/main — restauran la vieja.
+  Cierre correcto (solo eldaniels ejecuta):
+    cd ~/Codes/mi-criterio && git push --force-with-lease origin main
+  Verificación post-push:
+    git ls-remote origin main    (debe igualar `git rev-parse main`)
+    https://raw.githubusercontent.com/eldaniels13/mi-criterio/main/proyectos/P6/cv/CV_2026_eng.pdf
+        → debe dar 404. Si responde 200, avisar: algo quedó sin purgar.
+  Tras verificar: borrar esta sección y la nota DIVERGENCIA de AGENTS.md.
+  (Objetos sueltos de GitHub pueden seguir accesibles por SHA hasta el GC; si se
+   quiere borrado garantizado se pide a soporte. Sin forks: riesgo bajo.)
 
 
   COLA MULTI-SESIÓN (04-10-26) — orden sugerido
@@ -221,11 +242,15 @@
   [ ] chmod 700 ia-files/claude-code-vault (quedó 777 por rsync desde NTFS)
   [ ] ⚠ COMMIT pendiente en ia-files: sanitizar.py v3.4, ver.py --parse, probar.py,
       mapa.md, exclusiones.md, .gitignore, b2/manifiesto.json, extracción de prueba
-  [ ] ⚠ Verificar/mejorar `.claude/scripts/auditar_pre_push.sh`: 22-11-26 quedó claro que
-      NO detecta nombres de terceros (PII tipo FAM-32) ni rutas /home/<usuario>/ — solo
-      credenciales, fiscales, tarjetas, emails, salarios, IPs y rutas UNC Windows. El push
-      habría publicado FAM-32 sin bloquear. Añadir categoría PII terceros (nombres propios
-      + rutas home) y probar con caso señuelo. Mientras tanto: revisar a mano antes de push.
+  [x]  CERRADO 14-12-26 sin categoría nueva: los términos PII viven en
+      ia-files/mapa.md (convención de este repo: no replicar aquí). Medido contra
+      mapa.md: 0 nombres completos de familia en el árbol; rutas /home/: solo
+      eldaniels (36), swapfile (11), opencode (2) — ningún usuario de tercero.
+      El gate se endureció por otro lado (ver commit ada4382): fail-closed con
+      corpus vacío (antes "PASS vacio" con exit 0), escanea json/yaml/.gitignore
+      y tolera claves entrecomilladas; probado con 5 casos señuelo en /tmp.
+      La validación PII-terceros pre-push queda como comando manual contra
+      mapa.md, no como feature permanente del gate.
   [x] 22-11-26: sanitizado nombre de tercero -> FAM-32 en ToDo global y en
       inbox/backup-FAM-32_lista_estrella-roja.md (renombrado); mapa.md ya tiene la fila
   [x] 12-dic: PII de tercero purgada del repo y del historial —
