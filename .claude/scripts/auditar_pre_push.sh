@@ -10,6 +10,7 @@
 #
 #   (sin args)  commits sin pushear      --tree  todo lo versionado
 #   --all       sin tope de 3 por categoría
+# Corpus vacío (pathspec sin match) = DECIDE, nunca PASS: el gate falla cerrado.
 # Exit: 0 limpio · 1 hay que decidir · 2 credencial dura
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "FATAL no-git"; exit 2; }
@@ -28,7 +29,7 @@ C=$(mktemp); trap 'rm -f "$C"' EXIT
 # hacer match; jamás se emite). En modo diff, awk reconstruye ruta y número
 # real de línea desde las cabeceras +++ y @@, contando sólo líneas añadidas.
 if [ "$M" = tree ]; then
-  git grep -nI '' -- '*.md' '*.txt' '*.sh' '*.py' '*.html' '*.yml' >"$C" 2>/dev/null
+  git grep -nI '' -- '*.md' '*.txt' '*.sh' '*.py' '*.html' '*.yml' '*.json' '*.yaml' '.gitignore' >"$C" 2>/dev/null
 else
   git diff "$B"..HEAD 2>/dev/null | awk '
     /^\+\+\+ b\// { f=substr($0,7); next }
@@ -37,7 +38,8 @@ else
     /^[ ]/        { n++ }
   ' >"$C"
 fi
-[ -s "$C" ] || { echo "PASS $M vacio"; exit 0; }
+# Corpus vacío = no se revisó nada. Nunca PASS: falla cerrado.
+[ -s "$C" ] || { echo "DECIDE $M corpus_vacio"; echo "  el pathspec no matcheo ningun archivo"; exit 1; }
 
 # Ruido estructural: las propias reglas, lo ya redactado, tooling conocido.
 Z='_RE=|^R=|redactad|censurad|\[redact|\[monto|placeholder|example\.|ejemplo\.|noreply@|@anthropic|@claude\.com|usuario@|tu-correo|git@github|TU_CONTRASE|TU_PASSWORD'
@@ -45,10 +47,10 @@ Z='_RE=|^R=|redactad|censurad|\[redact|\[monto|placeholder|example\.|ejemplo\.|n
 # TIER<TAB>CATEGORIA<TAB>REGEX
 R=$(cat <<'EOF'
 BLOQUEA	LLAVE	BEGIN ([A-Z]+ )?PRIVATE KEY
-BLOQUEA	APIKEY	(api[_-]?key|api[_-]?secret|access[_-]?token|auth[_-]?token|client[_-]?secret)[ 	]*[:=][ 	]*.?[A-Za-z0-9_-]{16,}
+BLOQUEA	APIKEY	["']?(api[_-]?key|api[_-]?secret|access[_-]?token|auth[_-]?token|client[_-]?secret)["']?[ 	]*[:=][ 	]*.?[A-Za-z0-9_-]{16,}
 BLOQUEA	BEARER	bearer [A-Za-z0-9._-]{20,}
-BLOQUEA	PASSWD	(password|passwd|passphrase)[ 	]*[:=][ 	]*.?[^ 	"']{6,}
-BLOQUEA	TUYA	(local_key|device_id)[ 	]*[:=][ 	]*.?[A-Za-z0-9]{10,}
+BLOQUEA	PASSWD	["']?(password|passwd|passphrase)["']?[ 	]*[:=][ 	]*.?[^ 	"']{6,}
+BLOQUEA	TUYA	["']?(local_key|device_id)["']?[ 	]*[:=][ 	]*.?[A-Za-z0-9]{10,}
 BLOQUEA	CANVATOK	canva\.com/design/[A-Za-z0-9_-]+/[A-Za-z0-9_-]{10,}
 BLOQUEA	FISCAL	(curp|clabe)[ 	]*[:=]?[ 	]*[A-Z0-9]{10,}|RFC[ 	]*[:=][ 	]*[A-Z0-9]{10,}
 BLOQUEA	TARJETA	\b[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}\b
