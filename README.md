@@ -178,7 +178,7 @@ Si tienes:
 
 **Sostenibilidad > maximización de retorno**
 
-Las decisiones de inversión, carrera y tecnología no son solo números. Considero impacto ambiental, soberanía energética, y justicia económica.
+Las decisiones de inversión en industria y tecnología no son solo números. Considero impacto ambiental, soberanía energética, y justicia social.
 
 **Ejecutable > abstracto**
 
@@ -203,7 +203,6 @@ Necesito resolver liquidez AHORA. Luego puedo ser más selectivo con misión/pro
 - **Email:** [ver perfil de GitHub]
 - **LinkedIn:** https://www.linkedin.com/in/josé-daniel-garcía-castro-ba44b4314
 - **GitHub:** https://github.com/eldaniels13
-- **Ubicación:** Guadalajara, Jalisco, México (abierto a reubicarse)
 
 ---
 
