@@ -2,7 +2,7 @@
 title: Metodología de corpus IA — carriles, umbral de evidencia y herramienta amoxtli
 type: metodologia
 status: stable
-version: 1.0
+version: 1.2
 updated: 2026-12-19
 sources: [medición local 19-12-26 sobre ia-files/b2/para_parse.jsonl, manifiesto b2 v3.4]
 confidence: OBSERVADO
@@ -62,14 +62,20 @@ con <100 tokens de contenido: ratio 4:1 de prompt de sistema sobre contenido. Re
 
 | Etapa | Unidades | Tok in | Tok out |
 |---|---:|---:|---:|
-| A · extracción | ~12 lotes de ~35k tok | ~451k | ~122k |
+| A · extracción | **15 lotes** (medido; §5.3) | ~427k texto fuente | ~150k |
 | B · (diferida) | — | — | — |
 | C, D | 0 subagentes (scripts locales) | 0 | 0 |
 | Síntesis (reduce) | 1–2 pases | ~200k | ~40k |
 
 **Lotes por episodio, no por proveedor ni por conteo fijo:** los 26 episodios se agrupan en
-~12 lotes de ~35k tok **sin partir ningún episodio**, para que cada subagente vea completa la
-unidad de independencia. Tandas cronológicas, fresh start.
+lotes de ~35k tok. Tandas cronológicas, fresh start, cada subagente se auto-valida con
+`ia-files/validar.py` hasta exit 0.
+
+**Ajuste medido (19-12-26):** 3 episodios superan el lote (E16 = 119k, E17 = 102k, E26 = 42k) y
+la conversación más larga tiene 19.3k tok. Esos episodios se dividen en **bloques cronológicos
+de conversaciones completas** (`E16a…e`, `E17a…d`, `E26a…b`); ninguna conversación se parte y la
+unidad de independencia de R1 no cambia: en síntesis el episodio sigue contando UNA vez.
+Resultado: **15 lotes, 81 convs, 427 269 tok** (`ia-files/b2/lotes_A.json`). El lote 13 = piloto E25.
 
 Mantenimiento estimado: ~30 min por export nuevo una vez unificada la CLI.
 
@@ -153,8 +159,76 @@ fidelidad sí). R3 (síntesis) se decide después, con los YAMLs reales.
 | Ítems útiles con cita por lote | se mide; desempata si ambos pasan |
 | Latencia y tokens reales | se registra |
 
-Ya existen 4 YAMLs piloto previos (2 completos con el esquema vigente) como línea base de calidad.
-Si ningún finalista llega al 98 % → subir un escalón de modelo y re-medir, no bajar el umbral.
+Ya existen 4 YAMLs piloto previos como línea base. Medidos 19-12-26: **2 válidos y citables**
+(deepseek_657f6dbc y gemini_2026-06-21, 10/10 citas exactas cada uno), 1 **YAML inválido**
+(claude_e3522550, dos puntos sin comillas) y 1 **fuera del gate** (claude_3709ab78: la conversación
+no está en `para_parse.jsonl`, 0/19 citas verificables). Si ningún finalista llega al 98 % → subir
+un escalón de modelo y re-medir, no bajar el umbral.
+
+### 5.1 · Resultado del piloto (19-12-26, episodio E25: 7 convs, 34 937 tok, 173 msgs)
+
+| Métrica | claude-haiku-5-5 | gpt-6-luna |
+|---|---:|---:|
+| YAML válido (sintaxis + esquema) | 7/7 | 7/7 |
+| Citas válidas (msg existe + ts exacto) | **167/167 = 100 %** | **84/84 = 100 %** |
+| Timestamps inventados · sanitizados en `obs` | 0 · 0 | 0 · 0 |
+| Ítems con cita | **167** (150 OBS / 9 INF / 8 HIP) | 84 (81 / 1 / 2) |
+| Secciones pobladas | **76/91** | 58/91 |
+| Latencia | 245.4 s | **65.6 s** |
+| Tokens out / reasoning | 18 117 / 38 528 | 8 236 / 2 253 |
+| Costo estimado (tarifa verificada) | $0.0578 | $0.0166 |
+| Ítems por dólar | 2 890 | **5 060** |
+
+Revisión manual por pares: Haiku extrae observaciones más granulares y precisas (p. ej. exigencia de
+confirmación de comandos de solo lectura antes de ejecutar; detección de una inconsistencia numérica
+del modelo entre turnos); Luna fusiona evidencia y pierde ~50 % de los ítems.
+
+**Decisión (aprobada por eldaniels 19-12-26): carril A = `opencode-go/claude-haiku-5-5`.** La regla
+"ítems por dólar" favorecía a Luna, pero asume calidad equivalente; lo que diferencia es el *recall*
+de evidencia (167 vs 84), que es lo que R2/R7 necesitan para no fabricar "sin datos suficientes"
+falsos. Sobrecosto total del carril A ≈ $0.50: irrelevante frente al riesgo de sub-extracción.
+Proyección medida: **~$0.70 y ~50 min secuencial** para los 427k tok (14 lotes restantes, tandas de 3).
+
+### 5.2 · Ajuste del contrato `extraer.md` (medido en el piloto)
+
+- `ts` = copia exacta del encabezado `[n rol YYYY-MM-DD HH:MM]` de `ver.py`; sin UTC, segundos ni `Z`.
+- `conversacion.fuente` y `conversacion.url` literales de la cabecera (`sin url` si así aparece):
+  Luna escribió `fuente: Gemini` y `url: null`, lo que rompería el agrupado por proveedor.
+
+### 5.3 · Artefactos del carril A (ia-files, repo local sin remoto)
+
+- `validar.py` — validación mecánica: esquema, msg existe, ts exacto, obs ≤200, ≤12 ítems/sección,
+  sin valores sanitizados; exit 1 si hay errores. Reusado por cada subagente al cierre de su lote.
+- `tokens_sesion.py` — tokens reales, latencia y costo por sesión de OpenCode (`session_v2`, solo lectura).
+- `b2/lotes_A.json` — definición reproducible de los 15 lotes (episodio(s), ids, tokens).
+- `b2/extracciones/piloto_haiku/` y `piloto_luna/` — salidas del piloto; `lote_01…15/` el resto.
+- `b2/metricas_carril_A.json` — métricas por lote y totales (citas, costo, latencia, tokens).
+
+### 5.4 · Cierre de la extracción del carril A (19-12-26)
+
+**81/81 conversaciones, 15/15 lotes, 1 459 ítems, 1 459/1 459 citas válidas (100 %), 0 errores de
+esquema, 0 timestamps inventados, 0 valores sanitizados en `obs`.** Cobertura verificada contra
+`b2/lotes_A.json`: ninguna conversación faltante, duplicada o en directorio incorrecto.
+
+| Total | Valor |
+|---|---:|
+| Costo real estimado | **$0.576** (proyección era $0.70) |
+| Tiempo de modelo | **2 680.6 s ≈ 45 min** (tandas de 3; piloto 14:47 → cierre ~15:35) |
+| Tokens de salida / reasoning | 177 942 / 458 858 |
+| Cache read / write | 8 890 830 / 1 349 602 |
+| Certeza | 1 336 OBSERVADO · 98 HIPOTESIS · 25 INFERIDO |
+| Secciones pobladas | 765 / 1 053 (72.6 %) |
+| Secciones más densas | tipo_pregunta 205 · estructura_prompt 188 · iteracion 162 · modelo.estilo 139 · proyectos 137 · modelo.errores 132 |
+
+**Limitaciones de cobertura medidas (declarar en la síntesis, no ocultar):**
+- `ver.py --max 1500` trunca mensajes largos (sobre todo del asistente): `modelo.*` se apoya en
+  texto visible; los mensajes de usuario se leyeron completos salvo truncados extremos (un msg de
+  ~5 500 líneas y uno de +7 410 chars no citados por no verificables).
+- Algunas vistas omiten mensajes (ramas/ediciones): los extractores lo anotaron como anomalía y no
+  citaron lo no visible. `ver.py --alternativas` queda disponible si la síntesis necesita re-leer algo.
+- `claude_code_history` dentro de A son solo prompts de usuario: sección `modelo` vacía por contrato.
+- La cabecera no trae `modelo`: queda como "no indicado"/null; `fuente`/`url` literales.
+- R9 sigue vigente: prevalencias de "uso profundo", no de las 637 conversaciones.
 
 ## 6 · amoxtli — alcance v0
 
@@ -200,6 +274,15 @@ Wilson 95 %: `p=k/n; d=1+z²/n; centro=(p+z²/2n)/d; margen=z·√(p(1-p)/n+z²/
 
 ## Changelog
 
+- **1.2 · 2026-12-19** — Extracción del carril A COMPLETA: 81/81 convs en 15 lotes con Haiku,
+  1 459 ítems con 100 % de citas válidas y 0 errores de esquema; $0.576 y ~45 min reales.
+  §5.4 registra totales y limitaciones de cobertura medidas. Siguiente: síntesis con umbral v1 (P3).
+- **1.1 · 2026-12-19** — Piloto E25 ejecutado y validado: Haiku 167/167 citas exactas, Luna 84/84;
+  elegido **Haiku** por recall de evidencia (167 vs 84 ítems, 76 vs 58 secciones), costo proyectado
+  ~$0.70 todo el carril A. Lotes medidos y fijados en `ia-files/b2/lotes_A.json`: 15 lotes / 81 convs
+  / 427 269 tok; episodios >35k en bloques cronológicos de conversaciones completas (R1 intacta).
+  `extraer.md` precisa ts exacto y fuente/url literales; nuevas herramientas `validar.py` y
+  `tokens_sesion.py`. Línea base previa medida: 2 YAML válidos, 1 inválido, 1 fuera del gate.
 - **1.0 · 2026-12-19** — Versión inicial. Sustituye el plan "5 convs por proveedor" (refutado por
   medición). Umbral v1 aprobado por eldaniels. Corpus, carriles, lotes por episodio, piloto de
   modelos y alcance de amoxtli v0 fijados. Fuentes: `ia-files/b2/manifiesto.json` v3.4 y medición

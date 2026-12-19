@@ -317,13 +317,17 @@
       ≥2 proveedores ENTRE episodios (solo 7/26 episodios son multi-proveedor) ·
       contraevidencia obligatoria · IC siempre reportado · k se recalcula al crecer N ·
       puntos ciegos = confirmatorios DIRECCIONALES (tasa por episodio, no confirmación)
-  [ ] Piloto comparativo: 1 lote × 2 finalistas (claude-haiku-5-5 y gpt-6-luna, propuestos
-      por investigación web 19-12-26: IDs/precios parcialmente verificados; NO encontró
-      benchmarks independientes de citas/YAML/español → decide benchmark propio).
-      Métricas: % citas válidas (msg existe + ts exacto), % YAML válido, ítems útiles,
-      latencia. Umbral: 100 % YAML válido, ≥98 % citas válidas, 0 timestamps inventados
-  [ ] 26 episodios en ~12 lotes de ~35k tok SIN partir episodios (cada subagente ve el
-      episodio completo); contrato único = extraer.md; fresh start, tandas cronológicas
+  [x] Piloto comparativo EJECUTADO 19-12-26 (episodio E25, 7 convs, 34 937 tok):
+      haiku 167/167 citas exactas (100 %), 76/91 secciones, 245 s, $0.0578 ·
+      luna 84/84 (100 %), 58/91, 66 s, $0.0166. 0 timestamps inventados en ambos.
+      DECISIÓN aprobada: carril A = opencode-go/claude-haiku-5-5 (recall 167 vs 84 ítems;
+      ítems/$ ganaba luna pero con la mitad de evidencia). Proyección ~$0.70 todo A.
+      Línea base previa medida: 2 YAML válidos, 1 inválido, 1 fuera del gate
+  [x] Extracción carril A COMPLETA 19-12-26: 15 lotes, 81/81 convs, 1 459 ítems con
+      1 459/1 459 citas válidas (100 %), 0 errores de esquema, 0 ts inventados, 0 sanitizados.
+      $0.576 y ~45 min reales. Métricas: ia-files/b2/metricas_carril_A.json.
+      Limitaciones declaradas en metodología §5.4 (truncado --max 1500, msgs no visibles,
+      claude_code solo prompts, cabecera sin modelo). lote_13 = extracciones/piloto_haiku
   [ ] Síntesis (reduce) con umbral v1 → ⏸ P3 → diffs propuestos al repo → ⏸ P4
   [ ] DESPUÉS del carril A: decidir si la jerarquía P1–P8 se adapta o se rediseña.
       Única carpeta nueva autorizada si no hay hogar = perfil/. NO diseñar estructura
