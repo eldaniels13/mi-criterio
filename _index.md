@@ -64,6 +64,7 @@ Criterio consolidado por lente. Solo llega aquí lo que ya fue revisado.
 | Archivo | Propósito |
 |---|---|
 | `P2_programacion_desarrollo.txt` | lente principal |
+| `metodologia_corpus_ia.md` | metodología Batch 2+: carriles por densidad, umbral de evidencia v1 (Wilson, 26 episodios), amoxtli v0, piloto de modelos |
 | `stack_ia_local_veredicto.md` | decisión: stack IA local CPU-only |
 | `Plan: Stack IA local privado completo para CPU-only (3 workflows).txt` | plan infra IA local |
 | `HANDOFF_LLM_agentico_local.md` | handoff maestro: LLM agéntico local, decisiones D1-D10, estado OpenCode |
