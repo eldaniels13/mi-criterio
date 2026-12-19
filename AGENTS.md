@@ -61,8 +61,12 @@ index. Update it whenever files move/are added.
 - **Gate por conversación (fail-closed, 22-11-26):** parseable si dominio = personal +
   sin candidatos pendientes + estructura válida (ya no se exige `pendientes == 0` global;
   con candidatos → cuarentena). Plan de parseo: ToDo §BATCH 2.
-- Respetar paradas P1–P5; no crear arquitectura nueva (`_index`, `profile/`, `methodology/`,
-  `patterns/`, `timeline/`, `open-questions.md`) hasta terminar el batch.
+- Respetar paradas P1–P5. Jerarquía P1–P8 **revisable**: se evalúa con la evidencia del
+  carril A; no se congela ni se adopta la taxonomía sugerida por el prompt canónico
+  (`profile/`, `methodology/`, `patterns/`, `timeline/`, `open-questions.md`).
+- No diseñar estructura de carpetas (mi-criterio ni ia-files) antes de medir y parsear el
+  carril A. Única carpeta nueva autorizada si no hay hogar en P1–P8: `perfil/` (19-12-26).
+- Umbral de evidencia v1 y plan de carriles: `proyectos/P2/metodologia_corpus_ia.md`.
 - Evidencia `conv_id#turno`; separar modelo de usuario; sin diagnósticos clínicos.
 
 ## Interconexiones de lentes
@@ -97,8 +101,8 @@ projects like YazSaraí landing page, now a **personal learning project** (clien
 - Regla global: git solo lectura para el agente (`status`, `diff`, `log`); ver `AGENTS.global.md`.
 - Work on `feature/N-*` branches; feature branches get merged into local `main`. `origin/main`
   (público, `git@github.com:eldaniels13/mi-criterio.git`) se empuja deliberadamente.
-- ⚠ DIVERGENCIA 14-12-26: `main` reescrito (sin CVs) vs `origin/main` sin ancestro. PROHIBIDO
-  `pull`/`reset --hard origin/main`; cerrar con `push --force-with-lease` (ToDo §PUSH). Borrar al converger.
+  Divergencia 14-12-26 RESUELTA: push `--force-with-lease` ejecutado, `origin/main` = `006bd88`,
+  CV purgado verificado 404 (19-12-26).
 - Commit style follows git log (not the older `update P3:` prose): lowercase conventional
   commits with a `P#`/resources scope, e.g. `docs(P2): ...`, `feat(P6): ...`,
   `inbox(add): DD-MM-YY_tema`, `refactor(P8): ...`, `chore: ...`.
@@ -139,8 +143,8 @@ projects like YazSaraí landing page, now a **personal learning project** (clien
 
 ## Gotchas
 
-- `README.md` aún cita `sesiones/` y `cronograma_intereses.md` — no existen (hoy `inbox/`;
-  el timeline nunca se creó). Se actualiza al cierre.
+- `README.md`: actualizado 19-12-26 — `inbox/` en vez de `sesiones/`, línea de
+  `cronograma_intereses.md` (nunca creado) retirada, conteos del corpus medidos en batch 2.
 - `CLAUDE.md` es espejo de este archivo; `.claude/CLAUDE.md` se consolidó en el root.
 - `perfil_maestro_eldaniels_v2.txt`: actualizaciones deliberadas; al procesar inbox, señalar
   (no editar) las secciones que tocaría. V1 privada: `~/.agents/perfil_maestro_privado.md`.
