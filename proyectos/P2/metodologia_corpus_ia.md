@@ -203,6 +203,8 @@ Proyección medida: **~$0.70 y ~50 min secuencial** para los 427k tok (14 lotes 
 - `b2/lotes_A.json` — definición reproducible de los 15 lotes (episodio(s), ids, tokens).
 - `b2/extracciones/piloto_haiku/` y `piloto_luna/` — salidas del piloto; `lote_01…15/` el resto.
 - `b2/metricas_carril_A.json` — métricas por lote y totales (citas, costo, latencia, tokens).
+- `modelos_benchmark.md` — registro local de modelos: protocolo repetible, tarifas verificadas,
+  resultados E25 de Haiku/Luna/Qwen3.8-Flash/DeepSeek-V4.1-Flash y decisiones de enrutamiento.
 
 ### 5.4 · Cierre de la extracción del carril A (19-12-26)
 
