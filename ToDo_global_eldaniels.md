@@ -2,12 +2,20 @@
   TODO GLOBAL UNIFICADO — eldaniels · 2026-03-27
   Fuentes: perfil_maestro · session_diff 2026-03-20 ·
            cierre_sesion_fibonacci · memorias de sesiones P2
-  Actualizado: 2026-12-14 — cierre de privacidad: CVs purgados del historial (186→184 commits,
-            tercera reescritura), gate blindado (fail-closed con corpus vacío; escanea
-            json/yaml/.gitignore; tolera claves entrecomilladas), decisión PII-terceros:
-            validar contra ia-files/mapa.md, sin lista propia en el gate.
-            ⚠ PUSH PENDIENTE: main y origin/main sin ancestro común; NO pull/reset;
-            cerrar con el bloque de §PUSH A GITHUB (más abajo).
+  Actualizado: 2026-12-19 — Batch 2 replanteado con mediciones: 637 parseables = ~687k tok
+            (2.75 MB); carril A = 81 convs densas (62 % del contenido) = 26 episodios
+            independientes (gap>7d). Umbral v1 aprobado (episodio como unidad; Wilson 95 %;
+            PATRÓN k≥3, ROBUSTO k≥5; k se recalcula al crecer N). Metodología:
+            proyectos/P2/metodologia_corpus_ia.md. Herramienta: amoxtli (solo unificación de
+            lo construido, nada nuevo hasta que el uso lo pida). ChatGPT: export nuevo
+            localizado = 409 convs, 55 incrementales verificadas por ID. Correcciones medidas:
+            ia-files ya commiteado (a8acbe9), vault 700, 66 .wav de ChatGPT (no 16 de Gemini),
+            whisper-cli ya instalado, google_modo_ia 29. PUSH CERRADO: origin/main = 006bd88
+            y PDF del CV da 404 → sección §PUSH y nota DIVERGENCIA de AGENTS.md retiradas.
+            (previo 2026-12-14 — cierre de privacidad: CVs purgados del historial (186→184
+            commits, tercera reescritura), gate blindado (fail-closed con corpus vacío;
+            escanea json/yaml/.gitignore; tolera claves entrecomilladas), decisión
+            PII-terceros: validar contra ia-files/mapa.md, sin lista propia en el gate)
             (previo 2026-12-13 — refresh canónico: mantenimiento físico cerrado M12, YazSaraí
             recategorizado, TME ingreso estable/crédito #1, Claude Code desinstalación revertida,
             Handy verificado MIT offline, Capa B imagen restaurable abierta, sesión de voz P6
@@ -28,20 +36,13 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
-  PUSH A GITHUB — DIVERGENCIA ACTIVA (14-12-26 · ⚠ cerrar antes de sesión nueva)
+  PUSH A GITHUB — CERRADO (19-12-26)
   ─────────────────────────────────────────────────────────────────
-  main local = historia reescrita (sin CVs ni PII de tercero).
-  origin/main = b92fced (historia vieja, sin ancestro común, CVs adentro).
-  PROHIBIDO: pull, merge origin/main, reset --hard origin/main — restauran la vieja.
-  Cierre correcto (solo eldaniels ejecuta):
-    cd ~/Codes/mi-criterio && git push --force-with-lease origin main
-  Verificación post-push:
-    git ls-remote origin main    (debe igualar `git rev-parse main`)
-    https://raw.githubusercontent.com/eldaniels13/mi-criterio/main/proyectos/P6/cv/CV_2026_eng.pdf
-        → debe dar 404. Si responde 200, avisar: algo quedó sin purgar.
-  Tras verificar: borrar esta sección y la nota DIVERGENCIA de AGENTS.md.
-  (Objetos sueltos de GitHub pueden seguir accesibles por SHA hasta el GC; si se
-   quiere borrado garantizado se pide a soporte. Sin forks: riesgo bajo.)
+  `git push --force-with-lease origin main` ejecutado 14-12-26 19:20 (b92fced → 006bd88).
+  Verificado: `git ls-remote origin main` = `git rev-parse main` = 006bd88.
+  PDF del CV en raw.githubusercontent.com → 404 (re-verificado 19-12-26).
+  Nota DIVERGENCIA de AGENTS.md borrada. Objetos sueltos de GitHub pueden seguir accesibles
+  por SHA hasta el GC; sin forks, riesgo bajo. Si se quiere borrado garantizado → soporte.
 
 
   COLA MULTI-SESIÓN (04-10-26) — orden sugerido
@@ -214,8 +215,16 @@
       → DIFERIDA a la sesión de unificación de CLI (G)
 
   ── C · BATCH 2b — CHATGPT (incremental) ──
-  [ ] Export ChatGPT en ~/Codes/ia-files/ChatGPT/ (409 convs, ~55 incrementales sobre
-      paquete previo), NO registrado
+  [ ] Export ChatGPT NUEVO localizado 19-12-26 en:
+      ~/Codes/ia-files/ChatGPT/OpenAI-export/User Online Activity/Conversations__…-chatgpt-0001/
+      (nombre completo del directorio en ia-files; contiene hash de cuenta, no se replica aquí)
+      · 409 convs · 55 incrementales verificadas por ID sobre el paquete previo
+        (354 ids + 2 entradas sin id) · 0 convs solo-en-previo
+      · 5 shards (100×4 + 9) · medición estructural, sin leer contenido
+      · RAÍZ del lector = ese directorio: el glob del lector `chatgpt` NO es recursivo;
+        apuntar a `OpenAI-export/` da cero candidatos
+      · Usar el export nuevo como fuente única; NO fusionar con el paquete previo
+      · NO registrado todavía. Se procesa DESPUÉS del carril A de b2, no en paralelo
   [ ] Flujo b2b: ia-web (preparar_lote.md, planificador estructural solo texto) para
       preparar el export crudo → registrar b2b/entradas.txt → probar.py → sanitizar.py
       por ventanas → curar mapa.md/exclusiones.md → sesión de integración a mi-criterio
@@ -237,11 +246,16 @@
       reales de mi-criterio, resto observer de claude-mem)
   [x] 22-11-26: .gitignore de ia-files cubre b2/ventanas/; ventana de prueba 0000-0004
       eliminada
-  [ ] whisper-cpp (repo oficial extra) → transcribir 16 .wav de Gemini a transcripciones/
-  [ ] git init de ia-files (bloque para eldaniels) + copia de mapa.md y crudos al vault
-  [ ] chmod 700 ia-files/claude-code-vault (quedó 777 por rsync desde NTFS)
-  [ ] ⚠ COMMIT pendiente en ia-files: sanitizar.py v3.4, ver.py --parse, probar.py,
-      mapa.md, exclusiones.md, .gitignore, b2/manifiesto.json, extracción de prueba
+  [ ] Transcribir 66 .wav de ChatGPT (ChatGPT/<2 convs>/audio/) a transcripciones/ con
+      `whisper-cli` (whisper-cpp 1.9.5-2 YA INSTALADO) + modelo multilingüe ES/EN.
+      (corregido 19-12-26: antes "whisper-cpp → 16 .wav de Gemini" — doble error:
+      son 66 y están en ChatGPT; el binario ya existe)
+  [x] git init de ia-files — ya era repo git local (≥10 commits, verificado 19-12-26).
+      Pendiente solo: copia de mapa.md y crudos al vault
+  [x] chmod 700 ia-files/claude-code-vault — verificado 700 el 19-12-26
+  [x] ⚠ COMMIT en ia-files — YA COMMITEADO (a8acbe9; `git status` limpio 19-12-26):
+      sanitizar.py v3.4, ver.py --parse, probar.py, mapa.md, exclusiones.md, .gitignore,
+      b2/manifiesto.json, extracción de prueba
   [x]  CERRADO 14-12-26 sin categoría nueva: los términos PII viven en
       ia-files/mapa.md (convención de este repo: no replicar aquí). Medido contra
       mapa.md: 0 nombres completos de familia en el árbol; rutas /home/: solo
@@ -276,26 +290,47 @@
   [ ] Documentar el flujo de sincronización cuando cambie la fuente o el presupuesto
 
   ── G · INFRAESTRUCTURA PARA IA LOCAL AGÉNTICA (fibonacci) ──
-  [ ] Unificar CLI de Python (ia-files): un solo punto de entrada con -h/--help; help en
-      tres partes (uso por comando con sintaxis+opciones+ejemplos, descripción general,
-      banner/esquema ASCII); decidir menú interactivo vs programa de terminal; objetivo:
-      soberanía de sanitización de archivos privados, conversaciones y exports crudos.
+  [ ] amoxtli — unificar CLI de Python (ia-files). Nombre aprobado 19-12-26 (náhuatl: códice).
+      ALCANCE v0 = SOLO unificar lo ya construido: sanitizar.py, ver.py, probar.py,
+      preparar_lote.md, extraer.md. Un solo punto de entrada con -h/--help en tres partes
+      (uso por comando con sintaxis+opciones+ejemplos, descripción general, banner ASCII);
+      decidir menú interactivo vs programa de terminal. Objetivo: soberanía de sanitización
+      de archivos privados, conversaciones y exports crudos.
+      NADA NUEVO (índice FTS5, lotear, extraer, promover) hasta que el feedback de uso diga
+      qué falta. Dirección confirmada para búsqueda local: SQLite FTS5, cero dependencias,
+      cero telemetría — se implementa solo si el uso la requiere.
       INCLUIR: mejora de contexto de candidatos (fragmento) diferida en B.
   [ ] Evaluar modelos locales con tool-calling real (qwen2.5-coder:1.5b falló: declara
       capability pero no emite tool_calls; ver HANDOFF_LLM_agentico_local.md §11)
   [ ] Detalle y fuentes: proyectos/P2/HANDOFF_LLM_agentico_local.md §12 y sección
       "SOBERANÍA IA LOCAL — SEGUIMIENTO" abajo
 
-  ── H · PLAN DE PARSEO (por definir) ──
-  [ ] Siguiente sesión: fresh start desde mi-criterio, tandas cronológicas
-  [ ] Subagentes de 5 conversaciones cada uno, uno por proveedor (se termina al agotar
-      sus conversaciones)
-  [ ] Resultados → contenedor apilado sin pérdida de calidad/contenido (por definir:
-      ubicación, validación de no-pérdida)
-  [ ] Integración a mi-criterio en sesión posterior (fresh start, sin ruido)
-  [!] Plan de subagentes aún por definir: faltan detalles y mejoras que se deciden en
-      sesiones futuras. NO cerrar el diseño sin validar factibilidad (distribución
-      desigual: claude_code_history 295 vs google_modo_ia 28).
+  ── H · PLAN DE PARSEO — CARRIL A (replanteado 19-12-26 con mediciones) ──
+  [x] REFUTADO por medición: "subagentes de 5 convs, uno por proveedor" → ~128 subagentes,
+      ~71 de ellos procesando <100 tok de contenido. Sustituido por carriles por densidad.
+  [x] Medición del corpus (19-12-26): A = 81 convs ≥2k tok y ≥4 msgs (427k tok, 62 %) ·
+      B = 199 convs ≥400 tok (233k, 34 %) · C = 357 convs <400 tok (25k, 3.6 %) ·
+      D = claude_code_history reclasificado como corpus de prompts (295; 147 tok/conv;
+      273/295 mínimas; sin turnos de modelo → análisis agregado, no extracción semántica)
+  [x] Umbral v1 APROBADO: unidad de independencia = episodio (gap>7d; A tiene 26, no 81);
+      PATRÓN = k≥3 episodios (LB Wilson 95 % >4 %) · ROBUSTO = k≥5 (>8 %) · ≥2 meses ·
+      ≥2 proveedores ENTRE episodios (solo 7/26 episodios son multi-proveedor) ·
+      contraevidencia obligatoria · IC siempre reportado · k se recalcula al crecer N ·
+      puntos ciegos = confirmatorios DIRECCIONALES (tasa por episodio, no confirmación)
+  [ ] Piloto comparativo: 1 lote × 2 finalistas (claude-haiku-5-5 y gpt-6-luna, propuestos
+      por investigación web 19-12-26: IDs/precios parcialmente verificados; NO encontró
+      benchmarks independientes de citas/YAML/español → decide benchmark propio).
+      Métricas: % citas válidas (msg existe + ts exacto), % YAML válido, ítems útiles,
+      latencia. Umbral: 100 % YAML válido, ≥98 % citas válidas, 0 timestamps inventados
+  [ ] 26 episodios en ~12 lotes de ~35k tok SIN partir episodios (cada subagente ve el
+      episodio completo); contrato único = extraer.md; fresh start, tandas cronológicas
+  [ ] Síntesis (reduce) con umbral v1 → ⏸ P3 → diffs propuestos al repo → ⏸ P4
+  [ ] DESPUÉS del carril A: decidir si la jerarquía P1–P8 se adapta o se rediseña.
+      Única carpeta nueva autorizada si no hay hogar = perfil/. NO diseñar estructura
+      de carpetas (mi-criterio ni ia-files) antes de medir y parsear A
+  [ ] Carril B se diseña con los datos de A. NO crear versión recortada de extraer.md
+      (duplicación prematura, decidido 19-12-26)
+  Reglas completas y dimensionado: proyectos/P2/metodologia_corpus_ia.md
 
 
   SPOTIFY → SOBERANÍA DE DATOS MUSICALES  (P2 × P4 · multi-sesión)
