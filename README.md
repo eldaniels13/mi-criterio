@@ -56,7 +56,6 @@ mi-criterio/
 ├── proyectos_instrucciones_eldaniels_v2.txt     ← cómo usar los lentes P1-P8
 ├── activacion_cruzada_eldaniels_final.txt       ← sintaxis de análisis cruzado
 ├── ToDo_global_eldaniels.md                    ← lista maestra de tareas
-├── cronograma_intereses.md                      ← [PENDIENTE] timeline de evolución
 ├── proyectos/
 │   ├── P1/P1_cnc_manufactura.txt         ← CNC, GRBL, maquinado, nesting engine
 │   ├── P2/P2_programacion_desarrollo.txt ← C#/.NET, Python, AutoCAD plugin
@@ -69,7 +68,7 @@ mi-criterio/
 │   └── P8/P8_ingenieria_ciencia.txt      ← Termodinámica, materiales, física
 ├── P8_Backup_Wiki/                              ← estrategia de backup y seguridad digital
 ├── recursos/                                    ← guías de referencia guardadas
-└── sesiones/                                    ← logs de sesión y diffs con timestamp
+└── inbox/                                       ← captura, handoffs y sesiones sin clasificar
 ```
 
 ---
@@ -105,7 +104,7 @@ mi-criterio/
 
 No es teoría. Es criterio construido a través de:
 
-- **477 conversaciones** con ChatGPT (356) + DeepSeek (121) + Claude (sesiones actuales)
+- **Corpus de conversaciones con IA** (exports sanitizados, medición 19-12-26): batch 2 = 778 conversaciones, 637 parseables tras gate de privacidad (Claude 86 · DeepSeek 145 · Gemini 82 · Google Modo IA 29 · Claude Code 295 prompts) + export ChatGPT de 409 pendiente de ingesta. Metodología: `proyectos/P2/metodologia_corpus_ia.md`
 - **Experiencia real:** Haas TM-2P, SolidWorks, GRBL, C# en producción, análisis de ETFs/finanzas
 - **Integraciones:** biodigestores como emprendimiento, electrical load profiling, análisis de litio en LATAM
 - **Investigación:** becas España, convalidación de estudios, energía nuclear por país, transporte urbano sostenible
