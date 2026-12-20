@@ -328,10 +328,17 @@
       $0.576 y ~45 min reales. Métricas: ia-files/b2/metricas_carril_A.json.
       Limitaciones declaradas en metodología §5.4 (truncado --max 1500, msgs no visibles,
       claude_code solo prompts, cabecera sin modelo). lote_13 = extracciones/piloto_haiku
-  [ ] Síntesis (reduce) con umbral v1 → ⏸ P3 → diffs propuestos al repo → ⏸ P4
-  [ ] DESPUÉS del carril A: decidir si la jerarquía P1–P8 se adapta o se rediseña.
+  [x] Síntesis R3 COMPLETA 19-12-26: Qwen en dos pases sobre 1 459 ítems/26 episodios;
+      21 candidatos, codificación direccional 4×26, 100 % citas R3→R2 y 6 elegibles mecánicos
+      para P4. $0.17275 y 944.2 s. Estadística en sintesis.py + auditoría humana; una sola
+      pasada autónoma descartada. Ningún hallazgo personal integrado al repo público.
+      Evidencia y recomendación P3: ia-files/b2/sintesis/sintesis_R3.md y handoff_P4.md
+  [~] P3 presentada; P4 pendiente de aprobación del paquete registrado en handoff privado.
+      Después: mapear a hogares canónicos, proponer diffs sanitizados y revisar antes de commit.
+      No publicar nombres/definiciones de patrones ni citas privadas antes de esa revisión
+  [ ] EN P4: decidir si la jerarquía P1–P8 se adapta o se rediseña.
       Única carpeta nueva autorizada si no hay hogar = perfil/. NO diseñar estructura
-      de carpetas (mi-criterio ni ia-files) antes de medir y parsear A
+      de carpetas antes de mapear los hallazgos aprobados
   [ ] Carril B se diseña con los datos de A. NO crear versión recortada de extraer.md
       (duplicación prematura, decidido 19-12-26)
   Reglas completas y dimensionado: proyectos/P2/metodologia_corpus_ia.md

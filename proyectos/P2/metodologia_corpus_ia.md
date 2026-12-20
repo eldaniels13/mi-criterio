@@ -2,7 +2,7 @@
 title: Metodología de corpus IA — carriles, umbral de evidencia y herramienta amoxtli
 type: metodologia
 status: stable
-version: 1.2
+version: 1.3
 updated: 2026-12-19
 sources: [medición local 19-12-26 sobre ia-files/b2/para_parse.jsonl, manifiesto b2 v3.4]
 confidence: OBSERVADO
@@ -232,6 +232,31 @@ esquema, 0 timestamps inventados, 0 valores sanitizados en `obs`.** Cobertura ve
 - La cabecera no trae `modelo`: queda como "no indicado"/null; `fuente`/`url` literales.
 - R9 sigue vigente: prevalencias de "uso profundo", no de las 637 conversaciones.
 
+### 5.5 · Cierre operativo de la síntesis R3 (19-12-26)
+
+R3 se ejecutó sobre los **1 459 ítems / 26 episodios** con `qwen3.8-flash` en dos pases (síntesis +
+auditoría de definiciones). Resultado operativo: **21 candidatos**, codificación direccional 4×26 y
+**6 candidatos mecánicamente elegibles para P4**. Ningún hallazgo personal está integrado en este repo:
+la recomendación cualitativa y la decisión P3 se revisan antes de proponer diffs.
+
+| Medida R3 | Valor |
+|---|---:|
+| Latencia acumulada | 944.2 s |
+| Tokens de salida | 94 028 |
+| Costo estimado | $0.17275 |
+| Validación de citas R3→R2 | 100 % |
+
+Protocolo fijado por la medición: **Qwen no calcula estadísticas**. `ia-files/sintesis.py` deriva
+episodios, Wilson con z=1.96, meses, proveedores de las citas, split-half y niveles; la revisión humana
+audita definiciones, contraevidencia y residuos de la primera pasada. La sensibilidad `sin solo-HIP` es
+descriptiva y no añade un umbral. Una sola pasada autónoma quedó descartada: sobrepromovió candidatos por
+categorías demasiado anchas; la segunda pasada corrigió el criterio sin mover los umbrales.
+
+Evidencia completa, candidatos y handoff para P4 permanecen privados en `ia-files/b2/sintesis/`
+(`sintesis_R3.{json,md}`, `qwen_candidatos*.json`, `handoff_P4.md`). Este documento público registra
+solo estado y protocolo; los nombres/definiciones de patrones no se publican hasta su revisión y
+sanitización en P4.
+
 ## 6 · amoxtli — alcance v0
 
 Un solo punto de entrada que **despacha a lo ya construido** (`sanitizar.py`, `ver.py`,
@@ -276,6 +301,9 @@ Wilson 95 %: `p=k/n; d=1+z²/n; centro=(p+z²/2n)/d; margen=z·√(p(1-p)/n+z²/
 
 ## Changelog
 
+- **1.3 · 2026-12-19** — Cierre operativo de R3: Qwen en dos pases, 21 candidatos, 6 elegibles
+  mecánicos para P4, 100 % citas R3→R2; $0.17275 y 944.2 s. §5.5 fija separación modelo/estadística,
+  auditoría humana y privacidad. Ningún hallazgo personal integrado; P3/P4 siguen como paradas.
 - **1.2 · 2026-12-19** — Extracción del carril A COMPLETA: 81/81 convs en 15 lotes con Haiku,
   1 459 ítems con 100 % de citas válidas y 0 errores de esquema; $0.576 y ~45 min reales.
   §5.4 registra totales y limitaciones de cobertura medidas. Siguiente: síntesis con umbral v1 (P3).
