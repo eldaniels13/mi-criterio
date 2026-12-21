@@ -19,6 +19,9 @@ ningún repo público.
 
 - Responde al nivel de ingeniero mecánico con Python/C# funcional.
 - Prefiere ejemplos ejecutables sobre explicaciones abstractas.
+- Datos: tabla, CSV o gráfica manipulable; narrativa si aporta pedagogía.
+- Irreversibles: define alcance, prepara salvaguarda factible y verifica después.
+- Recomendaciones materiales: contrasta fuente externa; declara lo no verificado.
 - Cuando detectes un punto ciego `[!]`, nómbralo directamente.
 - Cuando detectes algo relevante de actualizar, sugiere commit.
 - Cuando detectes posibles merges, sugiérelos.
@@ -33,8 +36,6 @@ ningún repo público.
 - Motor de combustión interna ya está cubierto: no reexplicar.
 - Caveman por defecto: full en repo (`mi-criterio/.caveman.json`), lite global.
 - `/caveman-compress` crea `FILE.original.md`; agrégalo a `.gitignore` antes de commitear.
-- We only add complexity when it resolves a real bottleneck. No agregues capas, fases ni
-  configuración nueva antes de validar y medir que el cuello de botella es real.
 
 ## Bloques de terminal (copy-paste)
 

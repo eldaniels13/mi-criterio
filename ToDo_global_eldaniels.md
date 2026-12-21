@@ -333,12 +333,12 @@
       para P4. $0.17275 y 944.2 s. Estadística en sintesis.py + auditoría humana; una sola
       pasada autónoma descartada. Ningún hallazgo personal integrado al repo público.
       Evidencia y recomendación P3: ia-files/b2/sintesis/sintesis_R3.md y handoff_P4.md
-  [~] P3 presentada; P4 pendiente de aprobación del paquete registrado en handoff privado.
-      Después: mapear a hogares canónicos, proponer diffs sanitizados y revisar antes de commit.
-      No publicar nombres/definiciones de patrones ni citas privadas antes de esa revisión
-  [ ] EN P4: decidir si la jerarquía P1–P8 se adapta o se rediseña.
-      Única carpeta nueva autorizada si no hay hogar = perfil/. NO diseñar estructura
-      de carpetas antes de mapear los hallazgos aprobados
+  [x] P3 APROBADA 20-12-26 y P4 carril A integrado: conclusiones sanitizadas en metodología §5.6;
+      reglas operativas globales actualizadas; continuidad/reuso con cobertura documental existente.
+      La eficacia del mecanismo entre IAs web queda como pendiente independiente en MEMORIA E
+      INTEGRACIÓN IA. C10 diferido a B. Evidencia: ia-files/b2/sintesis/p4_propuesta.md
+  [x] Jerarquía P1–P8 revisada en P4: sin crear perfil/ ni rediseñar carpetas; los cuatro bloques
+      tienen hogar o cobertura canónica existente. V2 pública sigue al final del batch
   [ ] Carril B se diseña con los datos de A. NO crear versión recortada de extraer.md
       (duplicación prematura, decidido 19-12-26)
   Reglas completas y dimensionado: proyectos/P2/metodologia_corpus_ia.md
@@ -550,6 +550,11 @@ DOCUMENTACIÓN PENDIENTE
      · Ejemplos prácticos de P1-P6 conversaciones
   [ ] Docstring en perfil_maestro.txt para mencionar cross-AI capability
   [ ] Crear shortcut/alias para copiar guide cuando se abre nueva sesión ChatGPT
+  [ ] Mejorar mecanismo enlazador entre IAs web (sesión aparte, 20-12-26):
+      existen guía cross-AI, plantilla de handoff e inbox, pero falta revisar su eficacia y
+      sincronización real entre IAs web. Auditar el flujo actual y proponer una mejora mínima
+      sin duplicar el mecanismo canónico; el alias de copia anterior es un componente posible,
+      no la solución completa. Origen: P4 carril A, fusión C08+C15
   [ ] Documentar las 356 convs ChatGPT + 121 DeepSeek como fuentes de esta arquitectura
   [ ] Proyecto modo voz propio: push-to-talk con botón, transcripción de calidad y TTS que
       lea la respuesta completa (referencia: app DeepSeek). Motivo: la transcripción de la

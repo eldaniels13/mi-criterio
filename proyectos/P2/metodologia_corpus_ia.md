@@ -2,8 +2,8 @@
 title: Metodología de corpus IA — carriles, umbral de evidencia y herramienta amoxtli
 type: metodologia
 status: stable
-version: 1.3
-updated: 2026-12-19
+version: 1.4
+updated: 2026-12-20
 sources: [medición local 19-12-26 sobre ia-files/b2/para_parse.jsonl, manifiesto b2 v3.4]
 confidence: OBSERVADO
 supersedes: ToDo §BATCH 2 H (plan "5 convs por proveedor", refutado 19-12-26)
@@ -257,6 +257,27 @@ Evidencia completa, candidatos y handoff para P4 permanecen privados en `ia-file
 solo estado y protocolo; los nombres/definiciones de patrones no se publican hasta su revisión y
 sanitización en P4.
 
+### 5.6 · Integración P4 del carril A (20-12-26)
+
+Tras aprobación P3 se integran cuatro bloques sanitizados. Las cifras describen los **26 episodios de uso
+profundo del carril A**, no las 637 conversaciones parseables ni rasgos universales. Las citas a nivel mensaje,
+contraevidencia completa y el mapeo quedan en `ia-files/b2/sintesis/p4_propuesta.md`.
+
+| Bloque | Conclusión pública revisada | Base de evidencia | Integración |
+|---|---|---|---|
+| C02 | En comparativas y datos conviene ofrecer por defecto tablas, CSV o gráficas manipulables; la narrativa se reserva para cuando aporte pedagógicamente | Sensibilidad P4: 5/26 = 19.2 %, IC95 [8.5, 37.9]; ambas mitades | Regla global |
+| C03 | Las acciones irreversibles requieren identificar alcance, preparar salvaguardas factibles y verificar; no se afirma conducta universal ni independiente del prompting | 5/26 = 19.2 %, IC95 [8.5, 37.9]; contraevidencia en aceptación/delegación | Regla global; protocolos específicos existentes sin cambios |
+| C05 | Las recomendaciones con consecuencia material se contrastan con fuente primaria o dato externo, con esfuerzo proporcional al riesgo | 5/26 = 19.2 %, IC95 [8.5, 37.9]; contraevidencia en bajo riesgo/marcos conceptuales | Regla global |
+| C08+C15 | La continuidad entre sesiones e IAs se gestiona mediante handoffs, memoria, plantillas y prompts reutilizables, especialmente en proyectos largos | C08: 6/26, IC95 [11.0, 42.1]; C15: 5/26, IC95 [8.5, 37.9]; 3 episodios compartidos | Cobertura documental existente; mejora de eficacia/sincronización web pendiente en ToDo |
+
+C02 conserva en privado el resultado nominal 6/26, pero una cita de E26 era un comando y quedaba fuera de su
+definición; por eso la integración usa la sensibilidad conservadora 5/26 sin reescribir R3. En C08+C15 no se
+suman apoyos ni se calcula un IC de unión: la unión mecánica de etiquetas no equivale a recodificar el nuevo
+constructo. La guía cross-AI, la plantilla y el comando de handoff cubren documentalmente el mecanismo, pero
+**no demuestran una sincronización eficaz entre IAs web**; esa mejora requiere una sesión separada y queda en
+`ToDo_global_eldaniels.md` §MEMORIA E INTEGRACIÓN IA. C10 queda diferido al carril B por sensibilidad
+insuficiente. No se crea `perfil/` ni se modifica la jerarquía P1–P8; V2 pública sigue reservada al final del batch.
+
 ## 6 · amoxtli — alcance v0
 
 Un solo punto de entrada que **despacha a lo ya construido** (`sanitizar.py`, `ver.py`,
@@ -301,6 +322,10 @@ Wilson 95 %: `p=k/n; d=1+z²/n; centro=(p+z²/2n)/d; margen=z·√(p(1-p)/n+z²/
 
 ## Changelog
 
+- **1.4 · 2026-12-20** — Integración P4 sanitizada de C02/C03/C05 y fusión conceptual C08+C15;
+  evidencia agregada, cautelas y hogares en §5.6. C02 usa sensibilidad conservadora por una cita fuera
+  de definición; C10 diferido a B. La mejora de eficacia/sincronización entre IAs web queda como sesión
+  aparte en ToDo. Sin nueva carpeta ni cambios en V1/V2.
 - **1.3 · 2026-12-19** — Cierre operativo de R3: Qwen en dos pases, 21 candidatos, 6 elegibles
   mecánicos para P4, 100 % citas R3→R2; $0.17275 y 944.2 s. §5.5 fija separación modelo/estadística,
   auditoría humana y privacidad. Ningún hallazgo personal integrado; P3/P4 siguen como paradas.
