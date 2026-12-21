@@ -54,7 +54,7 @@ BLOQUEA	TUYA	["']?(local_key|device_id)["']?[ 	]*[:=][ 	]*.?[A-Za-z0-9]{10,}
 BLOQUEA	CANVATOK	canva\.com/design/[A-Za-z0-9_-]+/[A-Za-z0-9_-]{10,}
 BLOQUEA	FISCAL	(curp|clabe)[ 	]*[:=]?[ 	]*[A-Z0-9]{10,}|RFC[ 	]*[:=][ 	]*[A-Z0-9]{10,}
 BLOQUEA	TARJETA	\b[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}\b
-DECIDE	CANVAID	DA[GH][A-Za-z0-9_-]{8,}
+DECIDE	CANVAID	\bDA[GH][A-Za-z0-9_-]{8,}
 DECIDE	EMAIL	[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
 DECIDE	SALARIO	(salario|sueldo|remuneraci|compensation|compensaci)[^.]{0,40}[0-9]{3,}
 DECIDE	DINERO	\$ ?[0-9]{1,3}(,[0-9]{3})+|\$ ?[0-9]{4,}|[0-9]{1,3}(,[0-9]{3})+ ?(MXN|USD|EUR)
